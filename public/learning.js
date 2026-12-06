@@ -4,6 +4,7 @@ const GAIN = "#2fe3c0", LOSS = "#ff7a59";
 const ago = (ms) => { if (!ms) return "never"; const d = Math.floor((Date.now() - ms) / 86400000); return d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
 const dayLabel = (day, short) => new Date(day + "T12:00:00").toLocaleDateString("en-GB", short ? { weekday: "short" } : { weekday: "short", day: "numeric", month: "short" });
 import { DAY_DETAIL } from "/analytics.js";
+let SKILL = false;   // the optional Claude Code /learned skill is installed (the server says)
 const SRC = { session: "Claude session", timer: "Timer", typed: "Typed", reading: "Reading (added)" };
 
 function ring(min, target) {
@@ -43,7 +44,7 @@ function dayLogBody(L, { today = false } = {}) {
   ].sort((a, b) => a.at - b.at).map((r) => r.html).join("");
   const why = [L.overlapMinutes ? `${L.loggedMinutes} min logged − ${L.overlapMinutes} min overlap (a timer and a Claude session at the same time count once)` : `${st.measured} min measured`, st.unverifiedRaw ? `+ ${st.unverified} min added by you${st.unverifiedRaw > st.unverified ? ` (capped at ${L.cap})` : ""}` : ""].filter(Boolean).join(" ");
   return rows ? `<div class="lg-list">${rows}</div><p class="small muted lg-why">${why} = <b>${st.minutes} min</b>.</p>`
-    : `<p class="small muted" style="margin:0">${today ? `Nothing logged yet today. Start the timer, use /learned in a Claude Code session, or type "@log 30 min …".` : "Nothing was logged this day."}</p>`;
+    : `<p class="small muted" style="margin:0">${today ? `Nothing logged yet today. Start the timer${SKILL ? ", use /learned in a Claude Code session," : ""} or type "@log 30 min …".` : "Nothing was logged this day."}</p>`;
 }
 function dayLogPanel(L, today) {
   const isToday = L.day === today;
@@ -124,7 +125,7 @@ function goalCard(g) {
       <button class="btn small" type="button" data-rmgoal="${g.id}" aria-label="Remove ${esc(g.title)}" title="Remove">×</button></div>
     ${progress}${pace ? `<div class="small muted" style="margin-top:-4px">${pace.replace(" · ", "")} to finish on time</div>` : ""}
     ${active ? `<div><div class="small muted" style="margin-bottom:4px">Minutes per day · last 14 days</div><div class="ln-tiles">${tiles}</div><div class="row small muted" style="justify-content:space-between;margin-top:4px"><span>2 weeks ago</span><span>${Math.round(g.minutes30 / 6) / 10} h in 30 days${g.lastActivity ? ` · last ${ago(g.lastActivity)}` : ""}</span><span>today</span></div></div>`
-      : `<div class="small muted">No time on this yet. Start the timer, run <strong style="color:var(--text)">/learned</strong> in a study session, or type <strong style="color:var(--text)">@log</strong>.</div>`}
+      : `<div class="small muted">No time on this yet. Start the timer, ${SKILL ? 'run <strong style="color:var(--text)">/learned</strong> in a study session, ' : ""}or type <strong style="color:var(--text)">@log</strong>.</div>`}
     ${g.notes.length ? `<div class="list">${g.notes.map((n) => `<div class="small" style="border-top:1px solid rgba(255,255,255,.12);padding-top:6px">${esc(n.text)}</div>`).join("")}</div>` : ""}
     ${/* progress and status come from the logs. A goal starts by itself when time is logged to it; a goal with a
        number target finishes by itself; only a goal without a number needs "Mark done". */ !g.target && g.status !== "done" ? `<button class="btn small" type="button" data-goal="${g.id}" data-st="done">Mark done</button>` : ""}
@@ -132,7 +133,7 @@ function goalCard(g) {
 }
 
 export async function learningScreen(api) {
-  const o = await api("/api/learning");
+  const o = await api("/api/learning"); SKILL = !!o.learnedSkill;
   if (LN_DAY && LN_DAY > o.today.day) LN_DAY = null;
   const log = await api(`/api/learning/day${LN_DAY ? `?day=${LN_DAY}` : ""}`).catch(() => null);   // older server: no log panel
   const t = o.today, left = Math.max(0, t.target - t.minutes);
@@ -149,13 +150,13 @@ export async function learningScreen(api) {
         ${ring(t.minutes, t.target)}
         <div class="grow" style="display:flex;flex-direction:column;gap:8px;min-width:0">
           <div class="h" style="font-size:26px;color:${t.hit ? GAIN : "var(--text)"}">${t.hit ? `Target done${t.extraRp ? ` · +${t.extraRp} RP extra` : ""}` : `${left} min to go`}</div>
-          <span class="small muted">${t.measured} min measured (Claude sessions, timer) · ${t.unverified}/${o.unverifiedCap} min added by you</span>
+          <span class="small muted">${t.measured} min measured (${SKILL ? "Claude sessions, timer" : "timer"}) · ${t.unverified}/${o.unverifiedCap} min added by you</span>
           <div class="row" style="gap:10px">
             ${o.timer.running ? `<button class="btn primary" type="button" data-ln="stop">Stop learning · ${o.timer.sessionMinutes ?? o.timer.activeMinutesToday} min this session</button>` : `<button class="btn primary" type="button" data-ln="start">Start learning timer</button>`}
             <button class="btn" type="button" data-ln="raise">Raise today's target…</button>
           </div>
           ${o.timer.pendingMinutes ? `<form id="lnNote" class="ln-note"><label class="small" for="lnNoteIn" style="font-weight:800" title="Timer time waiting for a note">${o.timer.pendingMinutes} min of time</label><input id="lnNoteIn" type="text" placeholder="What did you learn?" title="e.g. sliding window problems, 2 mediums (3+ words)"><button class="btn small primary" type="submit">Count it</button><button class="btn small" type="button" data-ln="discard" title="Don't count this time at all (it stays in the day log as discarded)">Discard</button></form>` : ""}
-          <span class="small muted">In a Claude Code study session, type <strong style="color:var(--text)">/learned</strong> to count it (add “+N min why” for reading time).</span>
+          ${SKILL ? `<span class="small muted">In a Claude Code study session, type <strong style="color:var(--text)">/learned</strong> to count it (add “+N min why” for reading time).</span>` : ""}
           <form id="lnChat" class="ln-cmd" autocomplete="off"><label for="lnChatIn" class="sr-only">Command</label>
             <div class="ln-inbox"><input id="lnChatIn" type="text" placeholder="Type @ for commands: @log · @add-goal · @start · @done"><button class="ln-send" type="submit" aria-label="Send" title="Send (Enter)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#10162e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>
             <div id="lnSuggest" class="ln-suggest" role="listbox" style="display:none"></div></form>

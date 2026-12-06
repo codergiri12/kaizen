@@ -266,7 +266,7 @@ async function loadModulePages(items) {
 // Sidebar Disciplines come from the registry (never a hand-written list), so a new Discipline appears by itself.
 let DISCIPLINES = [];
 // The avatar shows the first letter of the Profile name (kaizen name "<name>").
-fetch("/api/profile").then((r) => r.json()).then((p) => { const a = document.querySelector(".avatar"); if (a) a.textContent = (p?.player?.name || "P").trim().charAt(0).toUpperCase(); }).catch(() => {});
+fetch("/api/profile").then((r) => r.json()).then((p) => { const n = (p?.player?.name || "Player").trim(); window.KZ_USER = n; document.querySelectorAll(".avatar, .me .face").forEach((a) => (a.textContent = n.charAt(0).toUpperCase())); }).catch(() => {});
 const navDisciplines = fetch("/api/disciplines").then((r) => r.json()).then(({ items }) => {
   DISCIPLINES = items; window.KZ_DISCIPLINES = items; loadModulePages(items);
   // Disciplines sharing ui.group (Body · Mind · Home) become ONE tile with their icons in a row; ungrouped ones come first.

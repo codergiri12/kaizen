@@ -82,7 +82,7 @@ export const iconOf = (x, s = 20) => S(x.type === "habit" ? habitIcon(x.title, x
 // ---------- frame ----------
 function topLeft(o, rk) {
   const r = rk?.rank || { tier: "Bronze", div: "I", rp: 0, label: "Bronze I" }, L = o.ladders?.[0];
-  return `<div class="tl"><a class="me" href="#/profile" title="Your profile (P)"><span class="face">${esc((window.KZ_USER || "G").slice(0, 1))}</span>${L ? `<span class="lv">L${L.level}</span>` : ""}</a>
+  return `<div class="tl"><a class="me" href="#/profile" title="Your profile (P)"><span class="face">${esc((window.KZ_USER || "P").slice(0, 1).toUpperCase())}</span>${L ? `<span class="lv">L${L.level}</span>` : ""}</a>
     <a class="pt rankt" href="#/ranked" title="Ranked: ${esc(r.label || "")} · ${r.rp} RP"><span class="box" style="background:rgba(16,22,46,.8)"></span><span class="pic">${emblem(r.tier, r.div, 76)}</span></a></div>`;
 }
 function topCards(m) {

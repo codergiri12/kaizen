@@ -31,7 +31,7 @@ export async function init(ctx) {
   H.seed("learning", starterLadder().habits.filter((h) => h.module === "learning"), setting("core", "practice_start", null) || localDate());
   ctx.scoring((day, o) => H.quests("learning", day, o));
 
-  r("GET", "/api/learning", () => E.overview());
+  r("GET", "/api/learning", () => ({ ...E.overview(), learnedSkill: hasLearnedSkill() }));   // the page mentions /learned only when that skill is installed
   r("GET", "/api/learning/day", ({ query }) => E.dayLog(query?.get?.("day") || localDate()));   // a day's log: blocks, sources, notes
   r("POST", "/api/learning/target", ({ body }) => E.setTarget(body.day || localDate(), body.minutes));
   r("POST", "/api/learning/timer/start", () => E.startTimer());

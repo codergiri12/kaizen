@@ -6,6 +6,10 @@ costs you. It's harsh on purpose: an easy streak changes nobody, an earned rank 
 
 It runs entirely on your Mac (macOS, Node 22+). No account, no cloud, no subscription. Your data stays in `~/.kaizen`.
 
+![Kaizen in 40 seconds: the idea, then the real app](media/kaizen.gif)
+
+▶ **[Watch the full video (6 min, with voice-over)](https://drive.google.com/file/d/1NpzKusMOk2--8NQo9jNkEB_TcuBsd26K/view?usp=sharing)**
+
 - **What it does, in depth:** [FEATURES.md](FEATURES.md)
 - **Make it yours** (your own habits, items, events, quests, modules, balance): [EXTENDING.md](EXTENDING.md)
 
