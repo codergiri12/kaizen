@@ -4,7 +4,7 @@
 the day, climb from Bronze to Pro, earn XP, coins, drops and items, unlock achievements and beat weekly bosses. Skip them and it
 costs you. It's harsh on purpose: an easy streak changes nobody, an earned rank does.
 
-It runs entirely on your own computer (Node 22+). No account, no cloud, no subscription. Your data stays in `~/.kaizen`.
+It runs entirely on your own computer (Node 22+). No account, no cloud, no subscription. Your data stays in `~/.kaizen` (no need to worry about single point of failure of Laptop stolen, or data missing. It daily automatically syncs the app data into iCloud, so you can easily open your account in other laptop from where you left)
 
 **Built and tested on macOS.** Windows and Linux should mostly work too (the game, the dashboard and the browser extension are
 plain Node and browser code), but we haven't tested them. A few system parts are Mac-specific today: starting at login, the
