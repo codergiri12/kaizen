@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocked · Kaizen</title>
+<link rel="icon" href="icons/icon32.png">
+<link rel="stylesheet" href="block.css">
+</head>
+<body>
+<main class="card" aria-live="polite">
+  <p class="eyebrow">Focus</p>
+  <h1 id="site">…</h1>
+  <p id="reason" class="reason"></p>
+  <p id="attempts" class="attempts"></p>
+  <button id="close" class="btn primary" type="button">Close tab, stay focused</button>
+  <div id="wait" class="wait">Other options in <strong id="count">10</strong>s</div>
+  <div id="options" class="options" hidden></div>
+  <form id="ask" class="ask" hidden>
+    <label id="askLabel" for="askInput"></label>
+    <input id="askInput" type="text" autocomplete="off">
+    <button class="btn" type="submit" id="askGo">Continue</button>
+  </form>
+  <p id="msg" class="msg" role="status"></p>
+  <a class="dash" href="http://127.0.0.1:4318/#/focus" target="_blank">Open Kaizen</a>
+</main>
+<script src="block.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Kaizen: what never goes into git
+# data lives outside the repo (~/.kaizen, ~/.kaizen-sandbox); never commit a database or secrets
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+.env*
+*.pem
+*.key
+*.log
+node_modules/
+.DS_Store

@@ -1,0 +1,5 @@
+{
+ "_about": "This module's balancing numbers, merged into Balance defaults: its share of the day (relative to the other Disciplines) and its Min / Full / Over page counts. _append adds to a core list, e.g. make it a gate (a day can't be won at zero): \"_append\": { \"match.gates\": [\"reading\"] }.",
+ "match": { "shares": { "reading": 10 } },
+ "reading": { "levels": { "min": 5, "full": 20, "over": 50 } }
+}

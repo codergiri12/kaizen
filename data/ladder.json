@@ -1,0 +1,283 @@
+{
+ "_about": "Starter ladder: an everyday example. First run copies it into the database; after that you edit your own copy in the app (or ask your Claude to set your habits up for your goals, see EXTENDING.md). Levels unlock one by one.",
+ "habits": [
+  {
+   "module": "body",
+   "level": 1,
+   "title": "Wake",
+   "area": "Morning",
+   "time": "07:00",
+   "schedule": {
+    "type": "daily"
+   },
+   "spec": {
+    "full": "up by 7:00",
+    "min": [
+     "up by 7:30"
+    ]
+   },
+   "gain": "medium",
+   "miss": "medium",
+   "chain": "early-wake"
+  },
+  {
+   "module": "body",
+   "level": 1,
+   "title": "Drink water",
+   "area": "Health",
+   "time": null,
+   "schedule": {
+    "type": "daily"
+   },
+   "spec": {
+    "full": "2 litres",
+    "min": [
+     "1 litre"
+    ]
+   },
+   "gain": "small",
+   "miss": "medium"
+  },
+  {
+   "module": "body",
+   "level": 1,
+   "title": "Easy walk",
+   "area": "Training",
+   "time": "07:30",
+   "schedule": {
+    "type": "weekly",
+    "times": 1,
+    "days": [
+     0,
+     6
+    ]
+   },
+   "spec": {
+    "full": "3 km easy, Sat + Sun",
+    "min": [
+     "1 km, one of the days"
+    ]
+   },
+   "gain": "big",
+   "miss": "medium"
+  },
+  {
+   "module": "body",
+   "level": 2,
+   "title": "Healthy breakfast",
+   "area": "Food",
+   "time": "08:30",
+   "schedule": {
+    "type": "daily"
+   },
+   "spec": {
+    "full": "a proper breakfast",
+    "min": [
+     "fruit or something light"
+    ]
+   },
+   "gain": "medium",
+   "miss": "medium"
+  },
+  {
+   "module": "body",
+   "level": 2,
+   "title": "Workout",
+   "area": "Training",
+   "time": null,
+   "schedule": {
+    "type": "days",
+    "days": [
+     1,
+     3,
+     5
+    ]
+   },
+   "spec": {
+    "full": "30 min workout",
+    "min": [
+     "10 push-ups"
+    ]
+   },
+   "gain": "big",
+   "miss": "medium"
+  },
+  {
+   "module": "body",
+   "level": 3,
+   "title": "Sleep by 11",
+   "area": "Evening",
+   "time": "23:00",
+   "schedule": {
+    "type": "daily"
+   },
+   "spec": {
+    "full": "in bed by 11:00",
+    "min": [
+     "in bed by 11:45"
+    ]
+   },
+   "gain": "big",
+   "miss": "big"
+  },
+  {
+   "module": "mind",
+   "level": 1,
+   "title": "Meditation",
+   "area": "Practice",
+   "time": "07:45",
+   "schedule": {
+    "type": "daily"
+   },
+   "spec": {
+    "full": "10 min",
+    "min": [
+     "2 min"
+    ]
+   },
+   "gain": "small",
+   "miss": "medium",
+   "chain": "meditation"
+  },
+  {
+   "module": "mind",
+   "level": 1,
+   "title": "Read",
+   "area": "Reading",
+   "time": "21:30",
+   "schedule": {
+    "type": "daily"
+   },
+   "spec": {
+    "full": "10 pages",
+    "min": [
+     "1 page"
+    ]
+   },
+   "gain": "small",
+   "miss": "medium"
+  },
+  {
+   "module": "mind",
+   "level": 2,
+   "title": "Journal",
+   "area": "Practice",
+   "time": "22:00",
+   "schedule": {
+    "type": "daily"
+   },
+   "spec": {
+    "full": "5 lines",
+    "min": [
+     "1 line"
+    ]
+   },
+   "gain": "small",
+   "miss": "small"
+  },
+  {
+   "module": "home",
+   "level": 2,
+   "title": "Tidy desk",
+   "area": "Cleaning",
+   "time": null,
+   "schedule": {
+    "type": "daily"
+   },
+   "spec": {
+    "full": "clear the desk",
+    "min": [
+     "2 min tidy"
+    ]
+   },
+   "gain": "tiny",
+   "miss": "small"
+  },
+  {
+   "module": "home",
+   "level": 2,
+   "title": "Plan tomorrow",
+   "area": "Planning",
+   "time": "21:00",
+   "schedule": {
+    "type": "daily"
+   },
+   "spec": {
+    "full": "top 3 for tomorrow",
+    "min": [
+     "1 thing"
+    ]
+   },
+   "gain": "small",
+   "miss": "small"
+  },
+  {
+   "module": "home",
+   "level": 2,
+   "title": "Weekly reset",
+   "area": "Cleaning",
+   "time": null,
+   "schedule": {
+    "type": "days",
+    "days": [
+     0
+    ]
+   },
+   "spec": {
+    "full": "laundry + fresh sheets + clear the clutter",
+    "min": [
+     "laundry"
+    ]
+   },
+   "gain": "medium",
+   "miss": "medium"
+  },
+  {
+   "module": "learning",
+   "level": 1,
+   "title": "Learn",
+   "area": "Learning",
+   "schedule": {
+    "type": "daily"
+   },
+   "spec": {
+    "full": "today's learning target",
+    "min": [
+     "10 min (weekend 20)"
+    ],
+    "over": "60 min (weekend 120)",
+    "measure": {
+     "unit": "min",
+     "source": "minutes"
+    },
+    "overPays": 1.2
+   },
+   "gain": "big",
+   "miss": "big"
+  }
+ ],
+ "reminders": [
+  {
+   "title": "Weekly review",
+   "note": "look back at your week in Kaizen",
+   "schedule": {
+    "type": "days",
+    "days": [
+     0
+    ]
+   },
+   "time": "18:00"
+  },
+  {
+   "title": "Pay bills",
+   "note": "rent · phone · cards",
+   "schedule": {
+    "type": "monthly",
+    "dates": [
+     1
+    ]
+   },
+   "time": "10:00"
+  }
+ ]
+}

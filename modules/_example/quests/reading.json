@@ -1,0 +1,8 @@
+{
+ "_about": "This module's quests and events (loaded with the core packs).",
+ "quests": [
+  { "id": "reading-full-3", "group": "season", "title": "Read pages Full on 3 days", "effort": 2,
+    "goal": { "metric": "habit.outcome", "params": { "module": "reading", "habit": "read-pages", "outcomes": ["full", "over"] }, "mode": "count", "target": 3 } }
+ ],
+ "events": []
+}

@@ -1,0 +1,17 @@
+{
+ "_about": "System dashboard ('a single place where I can see everything — background jobs on time, git on production synced, iCloud backups happening, database healthy — Grafana-type monitoring'). The collector (src/ops/index.js) runs every check every intervalMinutes and keeps keepDays of history for the graphs. A check turning red sends ONE macOS notification (notify: false turns that off). All thresholds are Claude's picks — change them here.",
+ "intervalMinutes": 5,
+ "keepDays": 30,
+ "notify": true,
+ "slowEveryMinutes": 60,
+ "thresholds": {
+  "scoredGraceMinutes": 45,
+  "dailyBackupHours": 26,
+  "offsiteHours": 26,
+  "dbWalMB": 64,
+  "diskFreePct": 10,
+  "memFreePct": 5,
+  "errorsToday": 5,
+  "unreleasedDays": 3
+ }
+}

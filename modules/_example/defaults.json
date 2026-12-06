@@ -1,0 +1,1 @@
+{ "_about": "This module's own settings (not balance): where the other app writes, how often to look, how many days back.", "file": "reading-log.json", "watchMs": 60000, "watchDays": 7 }

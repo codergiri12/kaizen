@@ -1,0 +1,17 @@
+{
+  "name": "kaizen",
+  "version": "0.1.0",
+  "description": "Kaizen: a local-first, ranked game for real life. Modules (Focus first) feed one ladder from Bronze to Pro.",
+  "type": "module",
+  "bin": {
+    "kaizen": "bin/kaizen.js"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning bin/kaizen.js start",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js modules/*/test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "license": "MIT"
+}

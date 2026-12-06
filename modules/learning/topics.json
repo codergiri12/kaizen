@@ -1,0 +1,28 @@
+{
+ "_about": "Learning's words in the Guide (merged by src/handbook.js); its section covers its Balance numbers.",
+ "sections": [
+  {
+   "id": "learning-targets",
+   "title": "Learning targets",
+   "icon": "check",
+   "covers": [
+    "learning"
+   ],
+   "intro": "How much learning a day asks for.",
+   "cards": [
+    "learning:targets"
+   ]
+  }
+ ],
+ "topics": {
+  "learning:targets": {
+   "icon": "check",
+   "title": "Your daily learning target",
+   "lines": [
+    "Weekdays: Min {{learning.levels.weekday.min}} min · Full {{learning.target.weekday}} · Over {{learning.levels.weekday.over}}.",
+    "Weekends: Min {{learning.levels.weekend.min}} min · Full {{learning.target.weekend}} · Over {{learning.levels.weekend.over}}.",
+    "Typed or reported minutes count up to {{learning.unverifiedCap}} a day; the timer always counts."
+   ]
+  }
+ }
+}

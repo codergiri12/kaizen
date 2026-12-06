@@ -1,0 +1,901 @@
+{
+ "_about": "The final quest list (; build spec). Season quests are short and repeatable, dealt slowly (Balance quests.deal.season); mega one a week with choices; rescue after a losing streak; events are boosts (2-3 a season, share-weighted). Each quest carries effort 1-5; rewards come from Balance quests.rewardByEffort (provisional until the rewards discussion). Event multipliers marked ×1.25 are placeholders. Habits are named by key/chain key; nothing in code names any of these.",
+ "quests": [
+  {
+   "id": "learn-min-3",
+   "group": "season",
+   "title": "Learn on 3 days (Min or better)",
+   "effort": 1,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "learning",
+     "habit": "learn",
+     "outcomes": [
+      "min",
+      "full",
+      "over"
+     ]
+    },
+    "mode": "count",
+    "target": 3
+   }
+  },
+  {
+   "id": "learn-weekend-show",
+   "group": "season",
+   "title": "Learn on both days of a weekend (Min or better)",
+   "effort": 1,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "learning",
+     "habit": "learn",
+     "outcomes": [
+      "min",
+      "full",
+      "over"
+     ]
+    },
+    "mode": "count",
+    "target": 2,
+    "per": "weekend"
+   }
+  },
+  {
+   "id": "learn-full-3",
+   "group": "season",
+   "title": "Learning Full on 3 days",
+   "effort": 2,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "learning",
+     "habit": "learn",
+     "outcomes": [
+      "full",
+      "over"
+     ]
+    },
+    "mode": "count",
+    "target": 3
+   }
+  },
+  {
+   "id": "learn-weekend-4h",
+   "group": "season",
+   "title": "Learn 4 h over a weekend",
+   "effort": 2,
+   "goal": {
+    "metric": "habit.value",
+    "params": {
+     "module": "learning",
+     "habit": "learn"
+    },
+    "mode": "sum",
+    "target": 240,
+    "per": "weekend"
+   },
+   "show": {
+    "divide": 60,
+    "unit": "h"
+   }
+  },
+  {
+   "id": "learn-full-run-3",
+   "group": "season",
+   "title": "Learning Full 3 days in a row",
+   "effort": 3,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "learning",
+     "habit": "learn",
+     "outcomes": [
+      "full",
+      "over"
+     ]
+    },
+    "mode": "run",
+    "target": 3
+   }
+  },
+  {
+   "id": "learn-full-5",
+   "group": "season",
+   "title": "Learning Full on 5 days",
+   "effort": 3,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "learning",
+     "habit": "learn",
+     "outcomes": [
+      "full",
+      "over"
+     ]
+    },
+    "mode": "count",
+    "target": 5
+   }
+  },
+  {
+   "id": "learn-weekend-full",
+   "group": "season",
+   "title": "Learning Full on both days of a weekend",
+   "effort": 3,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "learning",
+     "habit": "learn",
+     "outcomes": [
+      "full",
+      "over"
+     ]
+    },
+    "mode": "count",
+    "target": 2,
+    "per": "weekend"
+   }
+  },
+  {
+   "id": "learn-full-run-7",
+   "group": "mega",
+   "title": "Learning Full 7 days in a row",
+   "effort": 5,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "learning",
+     "habit": "learn",
+     "outcomes": [
+      "full",
+      "over"
+     ]
+    },
+    "mode": "run",
+    "target": 7
+   }
+  },
+  {
+   "id": "learn-weekend-10h",
+   "group": "mega",
+   "title": "Learn 10 h over one weekend",
+   "effort": 4,
+   "goal": {
+    "metric": "habit.value",
+    "params": {
+     "module": "learning",
+     "habit": "learn"
+    },
+    "mode": "sum",
+    "target": 600,
+    "per": "weekend"
+   },
+   "show": {
+    "divide": 60,
+    "unit": "h"
+   }
+  },
+  {
+   "id": "deep-days",
+   "group": "mega",
+   "title": "Deep days: clean Focus and Learning Full on the same day, 5 days",
+   "effort": 4,
+   "goal": {
+    "metric": "all",
+    "params": {
+     "of": [
+      {
+       "metric": "match.clean",
+       "params": {
+        "module": "focus"
+       }
+      },
+      {
+       "metric": "habit.outcome",
+       "params": {
+        "module": "learning",
+        "habit": "learn",
+        "outcomes": [
+         "full",
+         "over"
+        ]
+       }
+      }
+     ]
+    },
+    "mode": "count",
+    "target": 5
+   },
+   "discipline": "learning"
+  },
+  {
+   "id": "wake-min-3",
+   "group": "season",
+   "title": "Wake on 3 days (Min or better)",
+   "effort": 1,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "body",
+     "habit": "wake",
+     "outcomes": [
+      "min",
+      "full",
+      "over"
+     ]
+    },
+    "mode": "count",
+    "target": 3
+   }
+  },
+  {
+   "id": "wake-full-3",
+   "group": "season",
+   "title": "Wake on time on 3 days",
+   "effort": 2,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "body",
+     "habit": "wake",
+     "outcomes": [
+      "full",
+      "over"
+     ]
+    },
+    "mode": "count",
+    "target": 3
+   }
+  },
+  {
+   "id": "water-full-3",
+   "group": "season",
+   "title": "Drink water Full on 3 days",
+   "effort": 2,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "body",
+     "habit": "drink-water",
+     "outcomes": [
+      "full",
+      "over"
+     ]
+    },
+    "mode": "count",
+    "target": 3
+   }
+  },
+  {
+   "id": "breakfast-full-3",
+   "group": "season",
+   "title": "Healthy breakfast Full on 3 days",
+   "effort": 2,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "body",
+     "habit": "healthy-breakfast",
+     "outcomes": [
+      "full",
+      "over"
+     ]
+    },
+    "mode": "count",
+    "target": 3
+   }
+  },
+  {
+   "id": "walk-weekend",
+   "group": "season",
+   "title": "Easy walk Full on both days of a weekend",
+   "effort": 2,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "body",
+     "habit": "easy-walk",
+     "outcomes": [
+      "full",
+      "over"
+     ]
+    },
+    "mode": "count",
+    "target": 2,
+    "per": "weekend"
+   }
+  },
+  {
+   "id": "wake-run-3",
+   "group": "season",
+   "title": "Wake on time 3 days in a row",
+   "effort": 3,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "body",
+     "habit": "wake",
+     "outcomes": [
+      "full",
+      "over"
+     ]
+    },
+    "mode": "run",
+    "target": 3
+   }
+  },
+  {
+   "id": "body-clean-run-3",
+   "group": "season",
+   "title": "No Body habit missed, 3 days in a row",
+   "effort": 3,
+   "goal": {
+    "metric": "match.clean",
+    "params": {
+     "module": "body"
+    },
+    "mode": "run",
+    "target": 3
+   }
+  },
+  {
+   "id": "wake-weekend",
+   "group": "season",
+   "title": "Wake on time on both days of a weekend",
+   "effort": 3,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "body",
+     "habit": "wake",
+     "outcomes": [
+      "full",
+      "over"
+     ]
+    },
+    "mode": "count",
+    "target": 2,
+    "per": "weekend"
+   }
+  },
+  {
+   "id": "wake-run-7",
+   "group": "mega",
+   "title": "Wake on time 7 days in a row",
+   "effort": 4,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "body",
+     "habit": "wake",
+     "outcomes": [
+      "full",
+      "over"
+     ]
+    },
+    "mode": "run",
+    "target": 7
+   }
+  },
+  {
+   "id": "body-clean-run-7",
+   "group": "mega",
+   "title": "Clean Body week: no Body habit missed 7 days in a row",
+   "effort": 5,
+   "goal": {
+    "metric": "match.clean",
+    "params": {
+     "module": "body"
+    },
+    "mode": "run",
+    "target": 7
+   }
+  },
+  {
+   "id": "meditation-min-3",
+   "group": "season",
+   "title": "Meditation on 3 days (Min or better)",
+   "effort": 1,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "mind",
+     "habit": "meditation",
+     "outcomes": [
+      "min",
+      "full",
+      "over"
+     ]
+    },
+    "mode": "count",
+    "target": 3
+   }
+  },
+  {
+   "id": "read-min-3",
+   "group": "season",
+   "title": "Read on 3 days (Min or better)",
+   "effort": 1,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "mind",
+     "habit": "read",
+     "outcomes": [
+      "min",
+      "full",
+      "over"
+     ]
+    },
+    "mode": "count",
+    "target": 3
+   }
+  },
+  {
+   "id": "meditation-full-3",
+   "group": "season",
+   "title": "Meditation Full on 3 days",
+   "effort": 2,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "mind",
+     "habit": "meditation",
+     "outcomes": [
+      "full",
+      "over"
+     ]
+    },
+    "mode": "count",
+    "target": 3
+   }
+  },
+  {
+   "id": "meditation-run-3",
+   "group": "season",
+   "title": "Meditation Full 3 days in a row",
+   "effort": 3,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "mind",
+     "habit": "meditation",
+     "outcomes": [
+      "full",
+      "over"
+     ]
+    },
+    "mode": "run",
+    "target": 3
+   }
+  },
+  {
+   "id": "mind-clean-run-3",
+   "group": "season",
+   "title": "No Mind habit missed, 3 days in a row",
+   "effort": 3,
+   "goal": {
+    "metric": "match.clean",
+    "params": {
+     "module": "mind"
+    },
+    "mode": "run",
+    "target": 3
+   }
+  },
+  {
+   "id": "mind-clean-run-7",
+   "group": "mega",
+   "title": "Clean Mind week: no Mind habit missed 7 days in a row",
+   "effort": 4,
+   "goal": {
+    "metric": "match.clean",
+    "params": {
+     "module": "mind"
+    },
+    "mode": "run",
+    "target": 7
+   }
+  },
+  {
+   "id": "plan-min-3",
+   "group": "season",
+   "title": "Plan tomorrow on 3 days (Min or better)",
+   "effort": 1,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "home",
+     "habit": "plan-tomorrow",
+     "outcomes": [
+      "min",
+      "full",
+      "over"
+     ]
+    },
+    "mode": "count",
+    "target": 3
+   }
+  },
+  {
+   "id": "tidy-full-3",
+   "group": "season",
+   "title": "Tidy desk Full on 3 days",
+   "effort": 2,
+   "goal": {
+    "metric": "habit.outcome",
+    "params": {
+     "module": "home",
+     "habit": "tidy-desk",
+     "outcomes": [
+      "full",
+      "over"
+     ]
+    },
+    "mode": "count",
+    "target": 3
+   }
+  },
+  {
+   "id": "home-clean-run-3",
+   "group": "season",
+   "title": "No Home habit missed, 3 days in a row",
+   "effort": 2,
+   "goal": {
+    "metric": "match.clean",
+    "params": {
+     "module": "home"
+    },
+    "mode": "run",
+    "target": 3
+   }
+  },
+  {
+   "id": "home-clean-run-7",
+   "group": "mega",
+   "title": "Clean Home week: no Home habit missed 7 days in a row",
+   "effort": 4,
+   "goal": {
+    "metric": "match.clean",
+    "params": {
+     "module": "home"
+    },
+    "mode": "run",
+    "target": 7
+   }
+  },
+  {
+   "id": "focus-clean-3",
+   "group": "season",
+   "title": "Clean Focus on 3 days",
+   "effort": 2,
+   "goal": {
+    "metric": "match.clean",
+    "params": {
+     "module": "focus"
+    },
+    "mode": "count",
+    "target": 3
+   }
+  },
+  {
+   "id": "focus-clean-run-3",
+   "group": "season",
+   "title": "Clean Focus 3 days in a row",
+   "effort": 3,
+   "goal": {
+    "metric": "match.clean",
+    "params": {
+     "module": "focus"
+    },
+    "mode": "run",
+    "target": 3
+   }
+  },
+  {
+   "id": "focus-weekend",
+   "group": "season",
+   "title": "Clean Focus on both days of a weekend",
+   "effort": 3,
+   "goal": {
+    "metric": "match.clean",
+    "params": {
+     "module": "focus"
+    },
+    "mode": "count",
+    "target": 2,
+    "per": "weekend"
+   }
+  },
+  {
+   "id": "win-2",
+   "group": "season",
+   "title": "Win 2 days",
+   "effort": 2,
+   "goal": {
+    "metric": "match.win",
+    "mode": "count",
+    "target": 2
+   }
+  },
+  {
+   "id": "bosses-2",
+   "group": "season",
+   "title": "Beat 2 weekly bosses on one Sunday",
+   "effort": 2,
+   "goal": {
+    "metric": "match.bosses",
+    "mode": "max",
+    "target": 2,
+    "days": [
+     "sun"
+    ]
+   }
+  },
+  {
+   "id": "win-weekend",
+   "group": "season",
+   "title": "Win both days of a weekend",
+   "effort": 3,
+   "goal": {
+    "metric": "match.win",
+    "mode": "count",
+    "target": 2,
+    "per": "weekend"
+   }
+  },
+  {
+   "id": "win-run-3",
+   "group": "season",
+   "title": "Win 3 days in a row",
+   "effort": 3,
+   "goal": {
+    "metric": "match.win",
+    "mode": "run",
+    "target": 3
+   }
+  },
+  {
+   "id": "perfect-2",
+   "group": "season",
+   "title": "2 perfect days (every habit due at Full)",
+   "effort": 3,
+   "goal": {
+    "metric": "match.perfect",
+    "mode": "count",
+    "target": 2
+   }
+  },
+  {
+   "id": "bosses-4",
+   "group": "mega",
+   "title": "Beat 4 weekly bosses in the same week",
+   "effort": 4,
+   "goal": {
+    "metric": "match.bosses",
+    "mode": "max",
+    "target": 4,
+    "days": [
+     "sun"
+    ]
+   }
+  },
+  {
+   "id": "perfect-4-7d",
+   "group": "mega",
+   "title": "4 perfect days in the last 7 days",
+   "effort": 4,
+   "goal": {
+    "metric": "match.perfect",
+    "mode": "count",
+    "target": 4,
+    "span": 7
+   }
+  },
+  {
+   "id": "win-run-7",
+   "group": "mega",
+   "title": "Win 7 days in a row",
+   "effort": 5,
+   "goal": {
+    "metric": "match.win",
+    "mode": "run",
+    "target": 7
+   }
+  },
+  {
+   "id": "rescue-win",
+   "group": "rescue",
+   "title": "Rescue: win today",
+   "effort": 2,
+   "goal": {
+    "metric": "match.win",
+    "mode": "count",
+    "target": 1
+   }
+  }
+ ],
+ "events": [
+  {
+   "id": "double-xp",
+   "title": "Double XP",
+   "discipline": "general",
+   "length": 2,
+   "what": "Quests and bosses pay ×2 XP for 2 days (the extra is capped per day).",
+   "effects": [
+    {
+     "kind": "boost_xp",
+     "x": 2,
+     "mod": "event"
+    }
+   ]
+  },
+  {
+   "id": "double-learning-weekend",
+   "title": "Double Learning weekend",
+   "discipline": "learning",
+   "length": "weekend",
+   "what": "Learning pays ×2 on Saturday and Sunday.",
+   "effects": [
+    {
+     "kind": "boost_pay",
+     "module": "learning",
+     "x": 2,
+     "mod": "event"
+    }
+   ]
+  },
+  {
+   "id": "learning-week",
+   "title": "Learning week",
+   "discipline": "learning",
+   "length": "week",
+   "what": "Learning pays ×1.25 all week.",
+   "effects": [
+    {
+     "kind": "boost_pay",
+     "module": "learning",
+     "x": 1.25,
+     "mod": "event"
+    }
+   ]
+  },
+  {
+   "id": "early-bird-week",
+   "title": "Early bird week",
+   "discipline": "body",
+   "length": "week",
+   "what": "Wake pays ×2 all week.",
+   "effects": [
+    {
+     "kind": "boost_pay",
+     "habit": "wake",
+     "x": 2,
+     "mod": "event"
+    }
+   ]
+  },
+  {
+   "id": "body-week",
+   "title": "Body week",
+   "discipline": "body",
+   "length": "week",
+   "what": "Body pays ×1.25 all week.",
+   "effects": [
+    {
+     "kind": "boost_pay",
+     "module": "body",
+     "x": 1.25,
+     "mod": "event"
+    }
+   ]
+  },
+  {
+   "id": "active-weekend",
+   "title": "Active weekend",
+   "discipline": "body",
+   "length": "weekend",
+   "what": "Easy walk pays ×2 on Saturday and Sunday.",
+   "effects": [
+    {
+     "kind": "boost_pay",
+     "habit": "easy-walk",
+     "x": 2,
+     "mod": "event"
+    }
+   ]
+  },
+  {
+   "id": "calm-weekend",
+   "title": "Calm weekend",
+   "discipline": "mind",
+   "length": "weekend",
+   "what": "Mind pays ×2 on Saturday and Sunday.",
+   "effects": [
+    {
+     "kind": "boost_pay",
+     "module": "mind",
+     "x": 2,
+     "mod": "event"
+    }
+   ]
+  },
+  {
+   "id": "mind-week",
+   "title": "Mind week",
+   "discipline": "mind",
+   "length": "week",
+   "what": "Mind pays ×1.25 all week.",
+   "effects": [
+    {
+     "kind": "boost_pay",
+     "module": "mind",
+     "x": 1.25,
+     "mod": "event"
+    }
+   ]
+  },
+  {
+   "id": "focus-week",
+   "title": "Focus week",
+   "discipline": "focus",
+   "length": "week",
+   "what": "Focus pays ×1.25 all week.",
+   "effects": [
+    {
+     "kind": "boost_pay",
+     "module": "focus",
+     "x": 1.25,
+     "mod": "event"
+    }
+   ]
+  },
+  {
+   "id": "home-weekend",
+   "title": "Home weekend",
+   "discipline": "home",
+   "length": "weekend",
+   "what": "Home pays ×2 on Saturday and Sunday.",
+   "effects": [
+    {
+     "kind": "boost_pay",
+     "module": "home",
+     "x": 2,
+     "mod": "event"
+    }
+   ]
+  },
+  {
+   "id": "home-week",
+   "title": "Home week",
+   "discipline": "home",
+   "length": "week",
+   "what": "Home pays ×1.25 all week.",
+   "effects": [
+    {
+     "kind": "boost_pay",
+     "module": "home",
+     "x": 1.25,
+     "mod": "event"
+    }
+   ]
+  },
+  {
+   "id": "boss-rush",
+   "title": "Boss rush",
+   "discipline": "general",
+   "length": "week",
+   "what": "Weekly bosses beaten this week pay ×1.5.",
+   "effects": [
+    {
+     "kind": "boost_boss",
+     "x": 1.5,
+     "mod": "event"
+    }
+   ]
+  }
+ ]
+}

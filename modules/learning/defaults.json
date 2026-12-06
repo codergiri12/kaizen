@@ -1,0 +1,4 @@
+{
+ "_about": "Learning's own settings. useClaude: send free-text chat to the Claude CLI (a cloud service) first, local AI as the fallback. Off by default: everything stays on your Mac.",
+ "useClaude": false
+}

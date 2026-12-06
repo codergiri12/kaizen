@@ -1,0 +1,20 @@
+{
+ "_about": "Learning's balancing numbers (merged into Balance): the daily target in minutes (Full), Min and Over around it, and how many self-added minutes count per day. A gentle start: raise them as you go (making it harder applies at once).",
+ "learning": {
+  "target": {
+   "weekday": 30,
+   "weekend": 60
+  },
+  "levels": {
+   "weekday": {
+    "min": 10,
+    "over": 60
+   },
+   "weekend": {
+    "min": 20,
+    "over": 120
+   }
+  },
+  "unverifiedCap": 60
+ }
+}

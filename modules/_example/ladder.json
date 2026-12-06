@@ -1,0 +1,8 @@
+{
+ "_about": "This module's starter habit (seeded once on first run). measure.source names the provideMeasure key in index.js.",
+ "habits": [
+  { "module": "reading", "level": 1, "title": "Read pages", "area": "Reading", "schedule": { "type": "daily" },
+    "spec": { "full": "20 pages", "min": ["5 pages"], "over": "50 pages", "measure": { "unit": "pages", "source": "pages" } }, "gain": "medium", "miss": "medium" }
+ ],
+ "reminders": []
+}

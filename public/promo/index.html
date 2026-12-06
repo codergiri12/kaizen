@@ -1,0 +1,1333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaizen · Level up your real life</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Kaizen promo walkthrough: a self-playing "video" built from the game's own art (emblems, drops, items,
+   Power badges, medals) on the Arena look. 1600×900 stage, scaled to the window. Pause = space, replay at the end. */
+:root { --edge: #0d1f5c; --panel: #2557de; --inset: #1c47c4; --track: #14348f; --accent: #ffd21f; --good: #2fe3c0; --bad: #ff5a6e;
+  --head: "Russo One", "Exo 2", sans-serif; --body: "Exo 2", sans-serif; --ease: cubic-bezier(.2,.8,.2,1); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #07103a; overflow: hidden; font-family: var(--body); color: #fff; }
+#wrap { position: fixed; inset: 0; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; overflow: hidden; transform-origin: center; border-radius: 18px;
+  background: radial-gradient(circle at 50% -10%, #3d74ff 0%, #1f4fd8 45%, #13328f 100%); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+#stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(circle at 20% 110%, rgba(255,210,31,.10), transparent 40%), radial-gradient(circle at 90% 0%, rgba(180,92,255,.14), transparent 45%); }
+.scene { position: absolute; inset: 0; z-index: 1; }
+/* The dark backdrop reaches past the edges, so a shake never uncovers the blue stage behind it. */
+.dark::before { content: ""; position: absolute; inset: -80px; z-index: -1; background: radial-gradient(circle at 50% 40%, #16245e, #050a24 75%); pointer-events: none; }
+/* captions */
+.cap { position: absolute; left: 0; right: 0; text-align: center; font: 400 54px/1.12 var(--head); letter-spacing: .01em; text-shadow: 0 5px 0 var(--edge), 0 10px 30px rgba(0,0,0,.35); z-index: 20; padding: 0 80px; }
+.cap.bottom { bottom: 64px; } .cap.top { top: 56px; } .cap.mid { top: 50%; transform: translateY(-50%); } .cap.small { font-size: 40px; }
+.cap .w { display: inline-block; opacity: 0; transform: translateY(28px) scale(.9); }
+.cap .y { color: var(--accent); }
+.sub { position: absolute; left: 0; right: 0; text-align: center; font: 700 24px var(--body); color: #cfe0ff; z-index: 20; }
+/* panels in the game's look */
+.panel { background: var(--panel); border: 3px solid var(--edge); border-radius: 22px; box-shadow: 0 7px 0 var(--edge); }
+.inset { background: rgba(11,17,48,.45); border-radius: 14px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font: 800 15px var(--body); background: var(--accent); color: #3a2a00; border: 2px solid var(--edge); }
+/* home mock */
+.hud { position: absolute; top: 40px; left: 60px; right: 60px; height: 110px; display: flex; align-items: center; gap: 22px; padding: 0 26px; }
+.hud .em { width: 92px; height: 92px; display: grid; place-items: center; }
+.hud .rk { font: 400 34px var(--head); } .hud .rk small { display: block; font: 700 18px var(--body); color: #cfe0ff; }
+.bar { position: relative; height: 22px; border-radius: 12px; background: var(--track); border: 3px solid var(--edge); overflow: hidden; }
+.bar > i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #ffe066, #ffbf1f); border-radius: 9px; }
+.rp { font: 800 22px var(--body); color: var(--accent); min-width: 170px; text-align: right; }
+.grid6 { position: absolute; left: 60px; right: 60px; top: 200px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.card { position: relative; display: flex; align-items: center; gap: 18px; padding: 22px 24px; height: 150px; }
+.card .ic { width: 78px; height: 78px; border-radius: 16px; display: grid; place-items: center; border: 3px solid var(--edge); box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); flex: none; }
+.card .t { font: 400 30px var(--head); } .card .m { font: 700 19px var(--body); color: #cfe0ff; }
+.card .chk { position: absolute; right: 18px; top: 50%; width: 52px; height: 52px; margin-top: -26px; border-radius: 50%; border: 3px solid var(--edge); background: rgba(11,17,48,.5); display: grid; place-items: center; }
+.card.done .chk { background: var(--good); }
+.card .pts { position: absolute; right: 84px; top: 50%; transform: translateY(-50%); }
+.fly { position: absolute; z-index: 30; pointer-events: none; }
+/* cursor */
+#cursor { position: absolute; left: 0; top: 0; width: 44px; height: 44px; z-index: 50; pointer-events: none; opacity: 0; filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
+.ripple { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 4px solid #fff; z-index: 49; pointer-events: none; }
+/* toast */
+.toast { position: absolute; right: 60px; width: 470px; padding: 16px 20px; display: flex; gap: 14px; align-items: center; z-index: 25; }
+.toast .ti { width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; background: #fff; border: 3px solid var(--edge); flex: none; font-size: 26px; }
+.toast b { font: 400 22px var(--head); display: block; } .toast span { font: 700 17px var(--body); color: #cfe0ff; }
+.ways { position: absolute; left: 60px; right: 60px; top: 178px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.way { height: 210px; padding: 20px 22px; display: grid; align-content: start; justify-items: start; gap: 8px; }
+.way .ti { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: #fff; border: 3px solid var(--edge); font-size: 30px; }
+.way b { font: 400 30px var(--head); } .way > span { font: 700 19px/1.35 var(--body); color: #cfe0ff; }
+.way .wchip { font-style: normal; font: 800 18px var(--body); color: #10162e; background: #ffd23f; padding: 4px 12px; border-radius: 10px; border: 3px solid var(--edge); }
+.way .wchip code { background: none; padding: 0; color: #10162e; }
+.way code { font: 800 17px ui-monospace, Menlo, monospace; color: #ffd23f; background: rgba(11,17,48,.55); padding: 1px 8px; border-radius: 6px; }
+/* win line */
+.winbox { position: absolute; left: 160px; right: 160px; top: 372px; padding: 34px 40px; }
+.winbox .lbl { display: flex; justify-content: space-between; font: 400 30px var(--head); margin-bottom: 18px; }
+.winbar { position: relative; height: 54px; border-radius: 18px; background: var(--track); border: 4px solid var(--edge); overflow: visible; }
+.winbar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 14px; background: linear-gradient(90deg, #2fe3c0, #8dffbe); width: 0; }
+.winbar .line { position: absolute; top: -16px; bottom: -16px; width: 6px; margin-left: -3px; background: #fff; border-radius: 3px; box-shadow: 0 0 0 3px var(--edge); }
+.winbar .line::after { content: attr(data-t); position: absolute; top: -36px; left: 50%; transform: translateX(-50%); font: 800 18px var(--body); white-space: nowrap; color: var(--accent); }
+.banner { position: absolute; left: 50%; top: 178px; transform: translateX(-50%); font: 400 120px var(--head); color: var(--accent); text-shadow: 0 8px 0 var(--edge), 0 0 50px rgba(255,210,31,.6); z-index: 26; white-space: nowrap; }
+/* week strip */
+.week { position: absolute; left: 150px; right: 150px; top: 330px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 18px; }
+.day { height: 210px; display: grid; place-items: center; align-content: center; gap: 12px; font: 400 32px var(--head); }
+.day b { font: 800 48px var(--body); } .day.w { background: #1aa889; } .day.l { background: #c8324a; }
+.dmg { position: absolute; font: 400 64px var(--head); color: var(--bad); text-shadow: 0 5px 0 var(--edge); z-index: 26; }
+/* items */
+.items { position: absolute; left: 44px; right: 44px; top: 132px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; }
+/* Bigger ("really hard to see what is written or what those items are") */
+.it { position: relative; padding: 20px 12px 16px; text-align: center; height: 284px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.it .ip { width: 128px; height: 128px; border-radius: 28px; display: grid; place-items: center; background: rgba(11,17,48,.45); border: 4px solid var(--edge); flex: none; }
+.it .ip svg { width: 98px; height: 98px; }
+.it .n { font: 400 25px var(--head); line-height: 1.05; } .it .d { font: 800 18px var(--body); color: #e2ebff; line-height: 1.25; }
+.lock { position: absolute; top: -16px; right: -10px; padding: 5px 12px; border-radius: 10px; background: #10162e; color: #ffd21f; font: 800 17px var(--body); border: 2px solid var(--accent); white-space: nowrap; }
+.trio { position: absolute; left: 80px; right: 80px; top: 150px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+.demo { height: 560px; padding: 34px 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; position: relative; }
+.demo h3 { margin: 0; font: 400 38px var(--head); }
+.demo .big { font: 400 92px var(--head); text-shadow: 0 6px 0 var(--edge); }
+.stamp { position: absolute; font: 400 64px var(--head); color: #8fd6ff; border: 6px solid #8fd6ff; border-radius: 16px; padding: 4px 22px; transform: rotate(-12deg); text-shadow: none; }
+.slot { width: 150px; height: 150px; border-radius: 30px; border: 4px dashed rgba(255,255,255,.4); display: grid; place-items: center; }
+.slot svg { width: 100px; height: 100px; }
+/* sources */
+.flow { position: absolute; left: 100px; right: 100px; top: 230px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+.src { height: 340px; display: grid; place-items: center; align-content: center; gap: 18px; padding: 24px; text-align: center; }
+.src h3 { margin: 0; font: 400 34px var(--head); } .src p { margin: 0; font: 700 19px var(--body); color: #cfe0ff; }
+/* quests */
+.quests { position: absolute; left: 90px; width: 760px; top: 170px; display: grid; gap: 22px; }
+.qwrap { position: absolute; left: 76px; width: 560px; top: 118px; display: grid; gap: 14px; zoom: 1.2; --inset: #1c47c4; --track: #14348f; --muted: #e6eeff; --text: #fff; color: #fff; }
+.qwrap .qs-card { box-shadow: 0 5px 0 #0d1f5c; border: 3px solid #0d1f5c; }
+.q { padding: 20px 24px; } .q .qt { display: flex; justify-content: space-between; font: 400 26px var(--head); margin-bottom: 12px; }
+.q .xp { font: 800 18px var(--body); color: #3a2a00; background: #8fd6ff; padding: 3px 10px; border-radius: 999px; border: 2px solid var(--edge); }
+.q .bar > i { background: linear-gradient(90deg, #8fd6ff, #4fa8ff); }
+.q.ev { background: linear-gradient(135deg, #c2338f, #7a2fd6); } .q.ev .x2 { font: 400 30px var(--head); color: var(--accent); text-shadow: 0 3px 0 var(--edge); }
+.boss { position: absolute; right: 90px; width: 600px; top: 170px; height: 470px; padding: 30px; text-align: center; }
+.boss h3 { margin: 0 0 6px; font: 400 38px var(--head); } .boss p { margin: 0 0 20px; font: 700 19px var(--body); color: #ffd0d6; }
+.hp { height: 40px; border-radius: 14px; background: var(--track); border: 4px solid var(--edge); overflow: hidden; } .hp > i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ff5a6e, #ff9a6b); }
+.monster { display: block; width: 230px; height: 230px; margin: 10px auto 18px; }
+/* drop */
+.dropc { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); }
+.rarity { position: absolute; left: 0; right: 0; top: 140px; text-align: center; font: 400 64px var(--head); text-shadow: 0 6px 0 var(--edge); }
+.flash { position: absolute; inset: -80px; background: #fff; z-index: 40; pointer-events: none; opacity: 0; }
+.loot { position: absolute; left: 50%; top: 42%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 26px; display: grid; place-items: center; background: var(--panel); border: 4px solid var(--edge); box-shadow: 0 6px 0 var(--edge); z-index: 22; }
+.loot svg { width: 76px; height: 76px; } .loot b { position: absolute; bottom: -38px; font: 400 22px var(--head); white-space: nowrap; }
+.pass { position: absolute; left: 160px; right: 160px; bottom: 150px; height: 70px; }
+.pass .bar { position: absolute; left: 0; right: 0; top: 24px; height: 26px; } .pass .bar > i { background: linear-gradient(90deg, #b69cff, #ffd23f); }
+.node { position: absolute; top: 4px; width: 66px; height: 66px; margin-left: -33px; border-radius: 50%; background: var(--track); border: 4px solid var(--edge); display: grid; place-items: center; font: 400 22px var(--head); z-index: 2; }
+.node.on { background: var(--accent); color: #3a2a00; }
+/* browser */
+.browser { position: absolute; left: 140px; right: 140px; top: 120px; height: 600px; border-radius: 20px; overflow: hidden; border: 4px solid #0a1440; background: #0b1130; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+.chrome { height: 64px; background: #1a2350; display: flex; align-items: center; gap: 12px; padding: 0 18px; }
+.dots i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; } .dots i:nth-child(1) { background: #ff5f57; } .dots i:nth-child(2) { background: #febc2e; } .dots i:nth-child(3) { background: #28c840; }
+.url { flex: 1; height: 40px; border-radius: 20px; background: #0b1130; display: flex; align-items: center; padding: 0 18px; font: 600 20px var(--body); color: #cfd8ff; }
+.page { position: absolute; left: 0; right: 0; top: 64px; bottom: 0; }
+.blockcard { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 560px; padding: 34px; text-align: center; }
+.blockcard .ey { font: 800 15px var(--body); letter-spacing: .2em; } .blockcard h2 { margin: 6px 0 4px; font: 400 52px var(--head); } .blockcard p { margin: 0 0 22px; font: 600 21px var(--body); }
+.btn { display: block; width: 100%; margin-top: 12px; padding: 15px; border-radius: 14px; border: 3px solid var(--edge); background: var(--inset); color: #fff; font: 800 20px var(--body); }
+.btn.y { background: var(--accent); color: #3a2a00; box-shadow: 0 5px 0 #b38a00; }
+.timer { position: absolute; right: 26px; top: 20px; padding: 10px 16px; border-radius: 14px; background: #10162e; border: 3px solid var(--accent); font: 800 22px var(--body); color: var(--accent); z-index: 3; }
+.netflix { position: absolute; inset: 0; background: linear-gradient(180deg, #000 0%, #2a0507 100%); display: grid; place-items: center; }
+.netflix img { width: 160px; height: 160px; border-radius: 30px; }
+.side { position: absolute; width: 560px; padding: 26px; z-index: 6; }
+.side h3 { margin: 0 0 12px; font: 400 28px var(--head); } .side .typed { min-height: 32px; padding: 14px; border-radius: 12px; background: #0b1130; font: 600 20px var(--body); color: #e6eeff; border: 2px solid var(--edge); }
+.verdict { margin-top: 14px; padding: 12px 16px; border-radius: 12px; font: 800 20px var(--body); background: rgba(47,227,192,.18); border: 2px solid var(--good); }
+.chip { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 12px; background: rgba(11,17,48,.55); font: 800 20px var(--body); }
+.chip img { width: 34px; height: 34px; border-radius: 8px; background: #fff; } .chip small { font: 700 15px var(--body); color: #9fb0e6; }
+/* climb */
+.bigem { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: 360px; height: 360px; display: grid; place-items: center; }
+.bigem svg { width: 360px; height: 360px; overflow: visible; }
+.tierlbl { position: absolute; left: 0; right: 0; top: 650px; text-align: center; font: 400 64px var(--head); text-shadow: 0 6px 0 var(--edge); }
+.rays { position: absolute; left: 50%; top: 46%; width: 1400px; height: 1400px; margin: -700px 0 0 -700px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255,224,102,.35) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, #000 10%, transparent 60%); mask: radial-gradient(circle, #000 10%, transparent 60%); }
+.editor { position: absolute; left: 90px; top: 150px; width: 760px; padding: 26px 30px; }
+.editor h3 { margin: 0 0 14px; font: 400 30px var(--head); }
+.fld { display: grid; grid-template-columns: 140px 1fr; align-items: center; gap: 4px 16px; margin-bottom: 12px; }
+.fld label { font: 400 21px var(--head); color: var(--accent); } .fld em { grid-column: 2; font: 700 15px var(--body); color: #9fb0e6; font-style: normal; margin-top: -2px; }
+.fld .val { min-height: 44px; padding: 9px 14px; border-radius: 12px; background: #0b1130; border: 2px solid var(--edge); font: 700 21px var(--body); }
+.days, .wts { display: flex; gap: 8px; } .days i, .wts i { font-style: normal; padding: 8px 12px; border-radius: 10px; background: #0b1130; border: 2px solid var(--edge); font: 800 18px var(--body); color: #9fb0e6; }
+.days i { width: 44px; text-align: center; padding: 8px 0; } .days i.on { background: var(--good); color: #10162e; } .wts i.on { background: var(--accent); color: #3a2a00; }
+.wcol { position: absolute; right: 90px; top: 150px; width: 620px; display: grid; gap: 16px; }
+.wcard { display: grid; grid-template-columns: 60px 1fr auto; align-items: center; gap: 16px; padding: 16px 20px; }
+.wcard .ic { width: 60px; height: 60px; border-radius: 14px; display: grid; place-items: center; border: 3px solid var(--edge); }
+.wcard .wt b { display: block; font: 400 24px var(--head); } .wcard .wt small { font: 800 16px var(--body); color: var(--accent); }
+.wm { display: grid; grid-template-columns: auto auto; gap: 6px 10px; align-items: center; font: 800 14px var(--body); color: #cfe0ff; }
+.meter { display: flex; gap: 4px; } .meter i { width: 22px; height: 12px; border-radius: 4px; background: rgba(11,17,48,.6); border: 2px solid var(--edge); }
+.harsh { position: absolute; left: 0; right: 0; top: 260px; display: grid; justify-items: center; gap: 10px; font: 400 130px/1 var(--head); text-shadow: 0 8px 0 var(--edge), 0 0 40px rgba(0,0,0,.4); }
+.harsh .y { color: var(--accent); }
+.evgrid { position: absolute; left: 90px; right: 90px; top: 160px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.evc { display: flex; align-items: center; gap: 14px; padding: 18px; height: 120px; border-color: var(--edge); background: linear-gradient(135deg, color-mix(in srgb, var(--ec) 45%, #2557de), #2557de); }
+.evi { width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center; font-size: 32px; background: rgba(11,17,48,.45); border: 3px solid var(--edge); flex: none; }
+.evc b, .taster b { display: block; font: 400 22px var(--head); line-height: 1.1; } .evc small, .taster small { font: 700 16px var(--body); color: #e6eeff; }
+.taster { position: absolute; left: 50%; top: 480px; width: 760px; display: flex; align-items: center; gap: 16px; padding: 20px 24px; transform: translateX(-50%); background: linear-gradient(135deg, #b38a00, #2557de); }
+.fdash { position: absolute; left: 100px; right: 100px; top: 140px; padding: 30px 36px; }
+.fdash h3 { margin: 22px 0 12px; font: 400 32px var(--head); }
+.frow { display: flex; gap: 12px; } .fchip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 12px; background: rgba(11,17,48,.6); font: 700 20px var(--body); } .fchip b { color: var(--accent); }
+.fchip .dot { width: 10px; height: 10px; border-radius: 50%; background: #2fe3c0; }
+.ftw { display: flex; gap: 14px; } .ftc { display: flex; align-items: center; gap: 14px; width: 470px; padding: 16px 18px; border-radius: 14px; background: rgba(11,17,48,.5); } .ftc.run { box-shadow: inset 0 0 0 3px #ffd23f; }
+.ftc img, .fcat img { width: 48px; height: 48px; border-radius: 9px; background: #fff; flex: none; }
+.ftt { flex: 1; display: grid; gap: 6px; } .fth { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 700 15px var(--body); color: #cfe0ff; } .fth > b { font: 400 24px var(--head); color: #fff; } .fth em { font: 800 12px var(--body); color: var(--accent); font-style: normal; margin-right: auto; } .fth span b { font-size: 18px; color: #fff; }
+.ftb { height: 10px; border-radius: 5px; background: #0b1130; overflow: hidden; } .ftb i { display: block; height: 100%; background: #2fe3c0; }
+.fcats { display: flex; flex-wrap: wrap; gap: 10px; min-height: 52px; } .fcat { display: inline-flex; align-items: center; gap: 12px; padding: 8px 16px 8px 8px; border-radius: 14px; background: rgba(11,17,48,.55); font: 700 22px var(--body); }
+.fic { width: 46px; height: 46px; border-radius: 9px; display: grid; place-items: center; border: 2px solid var(--edge); } .fcat em { font: 700 13px var(--body); color: #ff9aa8; font-style: normal; } .fcat small { font: 700 13px var(--body); color: #9fb0e6; }
+.fx { width: 24px; height: 24px; border-radius: 7px; border: 2px solid rgba(255,90,110,.6); color: #ff9aa8; display: grid; place-items: center; font: 800 15px var(--body); }
+.evpart { position: absolute; inset: 0; }
+.evcards .card .chk { display: none; } .evcards .card .pts { right: 20px; font-size: 18px; } .evcards .card.done { box-shadow: 0 7px 0 #0d1f5c, inset 0 0 0 3px var(--good); }
+.evban { position: absolute; left: 50%; top: 300px; transform: translateX(-50%); text-align: center; z-index: 8; white-space: nowrap; }
+.evban b { display: block; font: 400 110px/1 var(--head); color: var(--ec); text-shadow: 0 8px 0 var(--edge), 0 0 50px color-mix(in srgb, var(--ec) 60%, transparent); }
+.evban small { display: block; margin-top: 6px; font: 800 26px var(--body); color: #fff; }
+.evcards { position: absolute; left: 90px; right: 90px; top: 330px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.evpass { position: absolute; left: 160px; right: 160px; top: 560px; height: 70px; } .evpass .bar { position: absolute; left: 0; right: 0; top: 24px; height: 26px; } .evpass .bar > i { background: linear-gradient(90deg, #ffd23f, #ff9a3d); }
+.evbosses { position: absolute; left: 160px; right: 160px; top: 290px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+.evb { position: relative; padding: 22px; display: grid; justify-items: center; gap: 14px; } .evb .mon { display: block; width: 170px; height: 170px; } .evb .hp { width: 100%; }
+.evloot { position: absolute; left: 50%; top: -30px; }
+.evmeter { position: absolute; left: 260px; right: 260px; top: 560px; display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; font: 400 24px var(--head); } .evmeter .bar { height: 26px; } .evmeter b { color: #e2bdff; font: 400 30px var(--head); }
+.evtaster { position: absolute; left: 50%; top: 340px; transform: translateX(-50%); width: 760px; display: flex; align-items: center; gap: 22px; padding: 26px 30px; }
+.evtaster .ic { width: 96px; height: 96px; border-radius: 22px; display: grid; place-items: center; border: 3px solid var(--edge); flex: none; }
+.evtaster b { display: block; font: 400 38px var(--head); } .evtaster small { font: 800 20px var(--body); color: #cfe0ff; } .evlock { margin-left: auto; font-size: 56px; }
+.airead { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: rgba(182,156,255,.18); border: 2px solid #b69cff; font: 700 18px var(--body); } .airead b { color: #fff; } .aib { display: inline-block; padding: 2px 8px; margin-right: 6px; border-radius: 8px; background: #b69cff; color: #10162e; font: 800 15px var(--body); }
+.rpanel { position: absolute; top: 190px; width: 690px; height: 470px; padding: 26px 30px; }
+.rpanel h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; font: 400 34px var(--head); }
+.rweek { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+.rd { height: 150px; border-radius: 16px; background: rgba(11,17,48,.45); border: 3px solid var(--edge); display: grid; place-items: center; align-content: center; gap: 8px; }
+.rd small { font: 800 17px var(--body); color: #cfe0ff; } .rd b { font: 400 34px var(--head); min-height: 40px; } .rd.w { background: #1aa889; } .rd.rest { background: #6f6bd6; }
+.rnote { position: absolute; left: 30px; right: 30px; bottom: 28px; display: grid; gap: 8px; } .streak { font: 400 32px var(--head); color: #ffb347; } .rnote .sm, .rnote .sm2 { font: 800 19px var(--body); color: #cfe0ff; min-height: 24px; }
+.rcatch { position: absolute; top: 190px; left: 905px; width: 560px; height: 470px; padding: 24px 28px; border-color: #ffb347 !important; }
+.rcatch h3 { margin: 0 0 18px; font: 400 34px var(--head); color: #ffd23f; display: flex; align-items: center; gap: 12px; }
+.crow { display: grid; grid-template-columns: 54px 1fr; gap: 16px; align-items: center; margin-bottom: 24px; }
+.crow .x { width: 50px; height: 50px; border-radius: 50%; background: var(--bad); border: 3px solid var(--edge); display: grid; place-items: center; font: 400 26px var(--head); color: #fff; }
+.crow b { display: block; font: 400 31px var(--head); } .crow small { font: 800 20px var(--body); color: #cfe0ff; }
+.eday { position: relative; padding: 22px; border-radius: 18px; background: rgba(11,17,48,.45); border: 3px solid var(--edge); display: grid; gap: 8px; justify-items: center; }
+.eday b { font: 400 26px var(--head); } .eday span { font: 800 21px var(--body); } .ebig { font: 400 84px var(--head); color: var(--bad); text-shadow: 0 6px 0 var(--edge); } .edrain { font: 800 19px var(--body); color: #ffb3bd; }
+.drops { position: absolute; left: 80px; right: 80px; top: 230px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+.dslot { display: grid; justify-items: center; gap: 16px; } .dslot b { font: 400 26px var(--head); text-shadow: 0 4px 0 var(--edge); }
+.dpod { height: 180px; display: grid; place-items: center; }
+.dloot { width: 130px; height: 130px; border-radius: 28px; display: grid; place-items: center; background: var(--panel); border: 4px solid var(--edge); box-shadow: 0 6px 0 var(--edge), 0 0 30px var(--rc); }
+.dloot svg { width: 78px; height: 78px; }
+.bagbox { position: absolute; left: 50%; top: 600px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 16px 26px; font: 400 32px var(--head); }
+.bagbox span { font-size: 46px; } .bagbox i { font-style: normal; min-width: 46px; padding: 4px 12px; border-radius: 999px; background: var(--accent); color: #3a2a00; text-align: center; }
+.hub { position: absolute; left: 800px; top: 470px; transform: translate(-50%,-50%); width: 260px; padding: 22px; text-align: center; display: grid; justify-items: center; gap: 6px; z-index: 3; }
+.hub img { width: 90px; height: 90px; } .hub b { font: 400 36px var(--head); } .hub small { font: 700 17px var(--body); color: #cfe0ff; }
+.src2 { position: absolute; transform: translate(-50%,-50%); display: flex; align-items: center; gap: 14px; padding: 14px 20px; z-index: 3; white-space: nowrap; }
+.src2 span { font-size: 40px; } .src2 b { display: block; font: 400 24px var(--head); } .src2 small { font: 700 16px var(--body); color: #cfe0ff; }
+.datadot { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 16px var(--accent); z-index: 2; }
+.drop-note { position: absolute; z-index: 7; transform: translateX(-50%); padding: 8px 14px; border-radius: 12px; background: #10162e; border: 3px solid var(--c); color: var(--c); font: 400 20px var(--head); white-space: nowrap; text-align: center; box-shadow: 0 5px 0 rgba(0,0,0,.35); }
+.drop-note span { margin-right: 6px; } .drop-note small { display: block; font: 800 14px var(--body); color: #cfe0ff; }
+.conf { position: absolute; width: 14px; height: 22px; border-radius: 3px; z-index: 30; }
+/* profile */
+.chart { position: absolute; left: 70px; top: 170px; width: 720px; height: 420px; padding: 24px 28px; }
+.chart h3, .pw h3, .medals h3 { margin: 0 0 12px; font: 400 26px var(--head); }
+.pw { position: absolute; right: 70px; top: 170px; width: 700px; height: 420px; padding: 24px 28px; }
+.prow { display: grid; grid-template-columns: 64px 150px 1fr 120px; align-items: center; gap: 14px; height: 56px; }
+.prow .nm { font: 400 21px var(--head); } .prow .lv { font: 800 17px var(--body); color: var(--accent); text-align: right; }
+.prow .bar { height: 18px; } .prow .bar > i { background: linear-gradient(90deg, #3ccfa6, #8dffbe); }
+.medals { position: absolute; left: 70px; right: 70px; top: 620px; height: 190px; padding: 18px 28px; display: flex; align-items: center; gap: 34px; }
+.medals .m { display: grid; justify-items: center; gap: 6px; font: 800 16px var(--body); }
+/* library */
+.lib { position: absolute; left: 90px; right: 90px; top: 150px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.lane { padding: 26px; min-height: 0; }
+.lane.lvl { padding: 20px 22px; } .lvbox { padding: 10px 12px 2px; margin-bottom: 10px; border-radius: 16px; border: 3px solid rgba(255,255,255,.18); }
+.lvbox.locked { filter: grayscale(1) brightness(.7); border-style: dashed; } .lvbox.locked .hb { opacity: .45; }
+.lvh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; } .lvh b { font: 400 22px var(--head); color: var(--accent); } .lvs { font: 800 14px var(--body); color: #cfe0ff; }
+.lane.lvl .hb { padding: 9px 12px; margin-bottom: 8px; font-size: 19px; } .lane.lvl .hb .ic { width: 42px; height: 42px; }
+.steady { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; margin-top: 6px; font: 800 15px var(--body); } .steady .bar { height: 16px; } .steady .bar > i { background: linear-gradient(90deg, #2fe3c0, #8dffbe); }
+.lane h3 { margin: 0 0 14px; font: 400 30px var(--head); display: flex; justify-content: space-between; }
+.lv2 { font: 800 16px var(--body); padding: 4px 10px; border-radius: 10px; background: #10162e; color: #9fb0e6; }
+.lv2.open { background: var(--accent); color: #3a2a00; }
+.hb { display: flex; align-items: center; gap: 14px; padding: 16px; margin-bottom: 14px; border-radius: 16px; background: rgba(11,17,48,.45); font: 400 25px var(--head); }
+.hb .ic { width: 56px; height: 56px; border-radius: 12px; display: grid; place-items: center; border: 3px solid var(--edge); flex: none; }
+.hb small { display: block; font: 700 14px var(--body); color: #9fb0e6; }
+.hb.add { border: 3px dashed rgba(255,255,255,.35); background: transparent; color: #cfe0ff; }
+/* tiles */
+.tiles { position: absolute; left: 90px; right: 90px; top: 230px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; }
+.tile { height: 470px; padding: 34px 22px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+.tile .ti { width: 140px; height: 140px; border-radius: 28px; display: grid; place-items: center; background: rgba(11,17,48,.45); border: 3px solid var(--edge); }
+.tile h3 { margin: 0; font: 400 30px var(--head); line-height: 1.1; } .tile p { margin: 0; font: 700 20px var(--body); color: #cfe0ff; line-height: 1.35; }
+/* end */
+.logo { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); text-align: center; }
+.logo img { width: 170px; height: 170px; } .logo h1 { margin: 10px 0 0; font: 400 120px var(--head); letter-spacing: .04em; text-shadow: 0 8px 0 var(--edge); }
+/* controls */
+#bar { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--accent); z-index: 60; width: 0; box-shadow: 0 0 12px rgba(255,210,31,.7); pointer-events: none; }
+#seek { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; z-index: 61; cursor: pointer; display: flex; }
+#seek i { flex: 1; border-left: 2px solid rgba(255,255,255,.18); } #seek i:hover { background: linear-gradient(to top, rgba(255,210,31,.35), transparent); }
+#bar, #seek, #ctl { display: none !important; }   /* video mode: nothing but the stage on screen */
+#ctl { position: fixed; right: 18px; bottom: 16px; display: flex; gap: 8px; z-index: 70; opacity: .25; transition: opacity .2s; }
+#ctl:hover { opacity: 1; }
+#ctl button { font: 800 14px var(--body); padding: 8px 12px; border-radius: 10px; border: 2px solid var(--edge); background: var(--accent); color: #3a2a00; cursor: pointer; }
+#replay { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; top: 72%; font: 400 30px var(--head); padding: 16px 34px; border-radius: 18px; border: 4px solid var(--edge); background: var(--accent); color: #3a2a00; box-shadow: 0 7px 0 #b38a00; cursor: pointer; z-index: 30; }
+/* the game's drop crystal (copied from home.css: .kd) */
+.kd { position: relative; display: inline-grid; place-items: center; width: var(--kd); height: var(--kd); flex: none; isolation: isolate; }
+.kd-pod { position: relative; z-index: 2; overflow: visible; filter: drop-shadow(0 0 calc(var(--kd) * .08) color-mix(in srgb, var(--rc) 60%, transparent)); }
+.kd .kd-core { animation: kd-core 2.4s ease-in-out infinite; transform-origin: 50px 51px; }
+@keyframes kd-core { 50% { opacity: .55; transform: scale(.85); } }
+.kd-rays { position: absolute; inset: -45%; z-index: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--rc) 70%, #fff) 0 12%, color-mix(in srgb, var(--rc) 35%, transparent) 30%, transparent 62%),
+    repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--rc) 55%, transparent) 0 7deg, transparent 7deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 25%, transparent 68%); mask: radial-gradient(circle, #000 25%, transparent 68%); animation: kd-spin 14s linear infinite; }
+@keyframes kd-spin { to { transform: rotate(1turn); } }
+.kd-twinkle { display: none; }
+
+/* Scoring scenes: a glimpse right after habits; the full overview once items + events are known */
+.card .stk { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.stk b { font: 800 19px var(--body); padding: 2px 11px; border-radius: 999px; border: 2px solid var(--edge); }
+.stk .pl { background: var(--good); color: #062b24; } .stk .mi { background: var(--bad); color: #2b0610; } .stk small { font: 700 15px var(--body); color: #cfe0ff; }
+.card .chk.mn { background: var(--accent); font: 400 28px var(--head); color: #3a2a00; }
+.card .band { position: absolute; left: 22px; top: -14px; font: 800 14px var(--body); padding: 2px 10px; border-radius: 999px; border: 2px solid var(--edge); background: #b69cff; color: #1a0b3a; }
+.card .band.ev { left: 196px; background: #ffd21f; color: #3a2a00; } .band .tg { display: inline-grid; place-items: center; width: 17px; height: 17px; margin-right: 4px; border-radius: 4px; background: #3a2a00; color: #ffd21f; font: 900 11px var(--body); vertical-align: 1px; }
+.rcl { position: absolute; z-index: 48; font: 800 16px var(--body); padding: 3px 10px; border-radius: 999px; background: #fff; color: #10162e; border: 2px solid var(--edge); pointer-events: none; }
+.whyp { position: absolute; z-index: 15; width: 520px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.whyp h4 { margin: 0; font: 400 28px var(--head); }
+.wbx { background: rgba(11,17,48,.45); border-radius: 14px; padding: 10px 14px; border-left: 6px solid var(--good); }
+.wbx.min { border-left-color: var(--accent); } .wbx.bad { border-left-color: var(--bad); } .wbx.past { border-left-color: #cfe0ff; }
+.wbx small { display: block; font: 800 15px var(--body); color: #cfe0ff; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+.wbx .ln { display: flex; justify-content: space-between; gap: 16px; font: 700 20px var(--body); line-height: 1.45; }
+.wbx .ln b { font-weight: 800; } .wbx .ln.tot { border-top: 2px solid rgba(255,255,255,.2); margin-top: 4px; padding-top: 4px; }
+.wbx .ln .tg { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; margin-right: 6px; font: 900 13px var(--body); background: #ffd21f; color: #3a2a00; border: 2px solid var(--edge); vertical-align: 1px; }
+.tdy { position: absolute; left: 60px; right: 60px; top: 40px; padding: 16px 22px; }
+.tdy h4 { margin: 0 0 12px; font: 400 26px var(--head); }
+.tdy .row { display: flex; gap: 16px; }
+.tdc { flex: 1; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(11,17,48,.45); border-left: 6px solid var(--good); font: 700 19px var(--body); }
+.tdc.bad { border-left-color: var(--bad); } .tdc .ti { font-size: 30px; } .tdc b { display: block; font: 800 20px var(--body); }
+.hist { position: absolute; left: 60px; top: 300px; width: 560px; padding: 18px 20px; }
+.hist h4 { margin: 0 0 10px; font: 400 28px var(--head); }
+.hrow { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; margin-top: 8px; border-radius: 12px; background: rgba(11,17,48,.45); font: 700 21px var(--body); }
+.hrow .r { font: 900 15px var(--body); padding: 2px 10px; border-radius: 999px; border: 2px solid var(--edge); margin-right: 10px; }
+.hrow .r.w { background: var(--good); color: #062b24; } .hrow .r.l { background: var(--bad); color: #2b0610; }
+
+
+/* Hook story: the usual tools (sheets, apps, subscriptions) are only checkmarks → we quit; games pull us back for
+   hours → Kaizen makes habits a game: rewards, ranks, achievements. */
+.tools { position: absolute; left: 0; right: 0; top: 250px; display: flex; justify-content: center; gap: 36px; }
+.tool { position: relative; width: 400px; height: 330px; padding: 18px 20px; background: #eef1f6; color: #22283a; border: 3px solid var(--edge); border-radius: 18px; box-shadow: 0 7px 0 var(--edge); transition: filter .5s, opacity .5s; }
+.tool h5 { margin: 0 0 12px; font: 800 19px var(--body); color: #4a5370; }
+.tool.off { filter: grayscale(1) brightness(.55); opacity: .6; }
+.xls { display: grid; grid-template-columns: 110px repeat(7, 1fr); border-top: 1px solid #c5cbd8; border-left: 1px solid #c5cbd8; font: 700 15px var(--body); }
+.xls i { font-style: normal; height: 34px; display: grid; place-items: center; border-right: 1px solid #c5cbd8; border-bottom: 1px solid #c5cbd8; color: #1e8f4e; }
+.xls i.hd { background: #dfe4ee; color: #4a5370; } .xls i.nm { justify-content: start; padding-left: 8px; color: #22283a; }
+.alist div { display: flex; align-items: center; gap: 12px; padding: 11px 6px; border-bottom: 1px solid #d6dbe6; font: 700 20px var(--body); }
+.alist .cb { width: 26px; height: 26px; border-radius: 7px; border: 2px solid #9aa3b8; display: grid; place-items: center; font: 900 16px var(--body); color: #fff; }
+.alist .cb.on { background: #3b82f6; border-color: #3b82f6; }
+.subc { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 250px; gap: 10px; }
+.subc b { font: 800 26px var(--body); } .subc .pr { font: 900 50px var(--body); color: #22283a; } .subc .pr small { font: 700 20px var(--body); color: #6a7390; }
+.subc .btn { margin-top: 8px; padding: 10px 28px; border-radius: 999px; background: #3b82f6; color: #fff; font: 800 18px var(--body); }
+.stamp { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-14deg); padding: 6px 24px; border: 6px solid var(--bad); color: var(--bad); border-radius: 12px; font: 400 54px var(--head); letter-spacing: .06em; background: rgba(5,10,36,.55); z-index: 3; }
+
+/* Game beat ("it doesn't show like we are playing a game"): a game window — fight, quest complete, loot, level up, late clock */
+.gwin { position: absolute; left: 50%; top: 170px; width: 1000px; height: 560px; margin-left: -500px; border-radius: 24px; border: 4px solid var(--edge); box-shadow: 0 9px 0 var(--edge); overflow: hidden; background: #0b1a3f; }
+.gwin .gbg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gwin .gh { position: absolute; left: 18px; right: 18px; top: 16px; display: flex; align-items: center; gap: 18px; font: 800 20px var(--body); color: #fff; }
+.gwin .gb { width: 210px; height: 22px; border-radius: 999px; background: rgba(0,0,0,.45); border: 3px solid #0b0624; overflow: hidden; } .gwin .gb i { display: block; height: 100%; }
+.gwin .hp i { width: 86%; background: linear-gradient(90deg, #ff5a6e, #ff8a7a); } .gwin .xpb i { width: 55%; background: linear-gradient(90deg, #2fe3c0, #b69cff); }
+.gwin .lvl { font: 400 24px var(--head); color: #ffe066; } .gwin .coins { margin-left: auto; } .gwin .clock { padding: 4px 12px; border-radius: 10px; background: rgba(0,0,0,.45); font: 800 20px var(--body); }
+.gwin .hero, .gwin .mob, .gwin .chest { position: absolute; font-size: 130px; line-height: 1; }
+.gwin .hero, .gwin .mob, .gwin .chest { z-index: 2; } .gwin .gh { z-index: 3; }
+.gwin .hero { left: 190px; top: 300px; } .gwin .mob { right: 210px; top: 300px; } .gwin .chest { left: 50%; margin-left: -65px; top: 305px; opacity: 0; }
+.gc { display: inline-block; width: 1em; height: 1em; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff3a8, #ffcc33 55%, #c98a00); border: 2px solid #6b4500; vertical-align: -0.15em; }
+.gwin .dmgn { position: absolute; font: 400 54px var(--head); color: #ffe066; text-shadow: 0 4px 0 #1a0b3a; z-index: 3; }
+.gwin .ban { position: absolute; left: 0; right: 0; top: 120px; text-align: center; font: 400 70px var(--head); color: #ffe066; text-shadow: 0 6px 0 #1a0b3a, 0 0 30px rgba(255,224,102,.6); opacity: 0; z-index: 4; }
+.gwin .coin { position: absolute; font-size: 38px; z-index: 5; }
+
+/* Introducing Kaizen: right after the game beat, the logo + every feature at a glance; details come later */
+.ilogo { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 24px; z-index: 2; }
+.ilogo img { width: 150px; height: 150px; } .ilogo h1 { margin: 0; font: 400 120px var(--head); letter-spacing: .04em; text-shadow: 0 8px 0 var(--edge); }
+.feats { position: absolute; left: 70px; right: 70px; top: 250px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.feat { padding: 20px 20px 18px; min-height: 200px; display: flex; flex-direction: column; gap: 8px; }
+.feat .fi { width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; font-size: 36px; border: 3px solid var(--edge); background: #fff; }
+.feat b { font: 400 30px var(--head); } .feat span { font: 700 19px/1.3 var(--body); color: #cfe0ff; }
+
+/* Make it yours: habits, weights, even events are the player's own — and their AI can extend it */
+.mine { position: absolute; left: 70px; right: 70px; top: 230px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.mcard { padding: 22px; min-height: 270px; display: flex; flex-direction: column; gap: 14px; }
+.mcard h4 { margin: 0; font: 400 32px var(--head); }
+.mrow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(11,17,48,.45); font: 700 21px var(--body); }
+.mrow.add { border: 2px dashed rgba(255,255,255,.45); background: none; color: #cfe0ff; }
+.mwts { display: flex; gap: 8px; flex-wrap: wrap; } .mwts i { font-style: normal; padding: 8px 12px; border-radius: 999px; background: rgba(11,17,48,.45); font: 800 18px var(--body); color: #cfe0ff; }
+.mwts i.on { background: var(--accent); color: #3a2a00; }
+.bub { max-width: 92%; padding: 10px 14px; border-radius: 16px; font: 700 19px/1.35 var(--body); }
+.bub.me { align-self: flex-end; background: #fff; color: #10162e; border-bottom-right-radius: 4px; } .bub.ai { align-self: flex-start; background: rgba(11,17,48,.55); border-bottom-left-radius: 4px; }
+.bub.ai b { color: var(--good); }
+
+
+#pre { position: absolute; inset: 0; z-index: 60; background: radial-gradient(circle at 50% 40%, #16245e, #050a24 75%); }
+
+/* Honest on one page ("shown in the one page only … keeping the old one at the side, dim, focus on the new one") */
+.hn-h { position: absolute; left: 0; right: 0; top: 54px; text-align: center; font: 400 50px var(--head); text-shadow: 0 5px 0 var(--edge); } .hn-h em { font-style: normal; color: var(--accent); }
+.hn-p { position: absolute; top: 170px; width: 440px; height: 500px; padding: 24px; display: flex; flex-direction: column; gap: 16px; transition: opacity .5s, transform .5s, box-shadow .5s; }
+.hn-p.dim { opacity: .38; transform: scale(.93); } .hn-p.on { transform: scale(1.06); box-shadow: 0 7px 0 var(--edge), 0 0 0 5px var(--pc), 0 0 50px color-mix(in srgb, var(--pc) 45%, transparent); }
+.hn-p h3 { margin: 0; font: 400 38px/1.05 var(--head); color: var(--pc); } .hn-p > small { font: 700 20px var(--body); color: #cfe0ff; margin-top: -8px; }
+.hn-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: rgba(11,17,48,.45); font: 800 24px var(--body); }
+.hn-row .ic { width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center; border: 3px solid var(--edge); flex: none; }
+.hn-row .ck { margin-left: auto; width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--edge); background: rgba(11,17,48,.5); display: grid; place-items: center; }
+.hn-row .ck.on { background: var(--good); }
+.hn-q { text-align: center; font: 400 34px var(--head); color: var(--accent); margin-top: 18px; } .hn-q b { display: block; font-size: 130px; line-height: 1; }
+.hn-lb { font: 800 18px var(--body); color: #cfe0ff; text-transform: uppercase; letter-spacing: .05em; margin-bottom: -8px; }
+.hn-val { padding: 12px 16px; border-radius: 14px; background: rgba(11,17,48,.45); font: 800 30px var(--body); min-height: 38px; }
+.hn-w { display: flex; gap: 6px; flex-wrap: wrap; } .hn-w i { font-style: normal; padding: 8px 12px; border-radius: 999px; background: rgba(11,17,48,.45); font: 800 18px var(--body); color: #cfe0ff; } .hn-w i.on { background: var(--accent); color: #3a2a00; }
+.hn-stamp { align-self: center; margin-top: 14px; padding: 4px 20px; border: 5px solid var(--bad); color: var(--bad); border-radius: 12px; font: 400 52px var(--head); transform: rotate(-6deg); }
+.hn-sh { align-self: center; font-size: 120px; line-height: 1; transition: filter .4s, transform .4s; } .hn-sh.cracked { filter: grayscale(1) brightness(.6); transform: rotate(-8deg) scale(.92); }
+.hn-try { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-radius: 14px; background: rgba(11,17,48,.45); font: 800 22px var(--body); }
+.hn-try b { font: 900 18px var(--body); padding: 4px 10px; border-radius: 999px; border: 2px solid var(--edge); } .hn-try b.ok { background: var(--good); color: #062b24; } .hn-try b.no { background: var(--bad); color: #2b0610; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage"><div id="cursor"><svg viewBox="0 0 24 24" width="44" height="44"><path d="M4 2l16 9.5-7 1.6 4.2 7.4-3 1.6-4.2-7.4L4 20z" fill="#fff" stroke="#10162e" stroke-width="1.8" stroke-linejoin="round"/></svg></div><div id="bar"></div><div id="seek"></div></div></div>
+<div id="ctl"><button id="pv" type="button" title="Previous scene (←)">⏮</button><button id="pp" type="button">Pause</button><button id="nx" type="button" title="Next scene (→)">⏭</button><button id="rs" type="button">Restart</button></div>
+<script type="module">
+import { emblem, medal } from "/emblems.js";
+import { powerBadge } from "/power-badge.js";
+import { dropIcon } from "/drop.js";
+import { itemSvg } from "/item-icon.js";
+import { habitIcon, habitColor } from "/habit-icons.js";
+import { DATA } from "./data.js";
+import { bossMonster } from "/boss-art.js";
+import { questCard } from "/quests.js";
+// The app's own quest-card styles (every .qs-* rule + its keyframes), read from app.css so the video card IS the app card.
+const QS_CSS = fetch("/app.css").then((r) => r.text()).then((css) => { const sh = new CSSStyleSheet(); sh.replaceSync(css.replace(/@import[^;]+;/g, ""));
+  const st = document.createElement("style"); st.textContent = [...sh.cssRules].filter((r) => /\.qs-|@keyframes qs-/.test(r.cssText)).map((r) => r.cssText).join("\n"); document.head.appendChild(st); }).catch(() => {});
+
+// ---------------- engine: a pausable clock, scenes, smooth transitions ----------------
+const stage = document.getElementById("stage"), cursor = document.getElementById("cursor"), bar = document.getElementById("bar");
+const EASE = "cubic-bezier(.2,.8,.2,1)", BACK = "cubic-bezier(.34,1.56,.64,1)";
+let paused = false, vt = 0, last = performance.now(), runId = 0;
+(function tick(now) { if (!paused) vt += now - last; last = now; requestAnimationFrame(tick); })(last);
+const sleep = (ms, id = runId) => new Promise((res, rej) => { const end = vt + ms; const chk = () => (id !== runId ? rej("restart") : vt >= end ? res() : requestAnimationFrame(chk)); chk(); });
+const FULL = new URLSearchParams(location.search).has("render");   // the MP4 fills the frame edge to edge (no margin, no rounded corners)
+if (FULL) stage.style.borderRadius = "0";
+const fit = () => { const s = Math.min(innerWidth / 1600, innerHeight / 900) * (FULL ? 1 : 0.98); stage.style.transform = `translate(-50%, -50%) scale(${s})`; stage.dataset.s = s; };
+addEventListener("resize", fit); fit();
+const scaleOf = () => Number(stage.dataset.s) || 1;
+const h = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const anim = (el, kf, o = {}) => el.animate(kf, { duration: 600, easing: EASE, fill: "both", ...o });
+const pop = (el, d = 0) => anim(el, [{ opacity: 0, transform: "translateY(30px) scale(.92)" }, { opacity: 1, transform: "none" }], { duration: 650, delay: d, easing: BACK, fill: "backwards" });   // hidden until its turn
+const at = (el) => { const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(), k = scaleOf(); return { x: (r.left + r.width / 2 - s.left) / k, y: (r.top + r.height / 2 - s.top) / k }; };
+const S = (d, s = 30, c = "#1c2a6e", w = 1.9) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const icon24 = (inner, s = 40) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="#10162e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${inner}</svg>`;
+const itemPic = (it, s = 62) => itemSvg(it, s, (r) => DATA.rarities.find((x) => x.id === r)?.color);
+
+// Reading pace ("text is going fast … it's okay to increase the time"): a caption stays up at least long enough
+// to read (by its length) before the next one replaces it, and a scene doesn't end before its last caption was readable.
+let capAt = 0, capNeed = 0;
+// Voice-over: each caption is spoken (clips from scripts/promo-voice.mjs); a caption stays up until its clip ends.
+let VOICE = null, SOUND = false, voiceNow = null;
+const stopVoice = () => { if (voiceNow) { voiceNow.pause(); voiceNow = null; } };
+// ?render (scripts/promo-render.mjs makes the MP4): starts by itself; lines are LOGGED with their start time, not played — the
+// renderer lays the clips on the audio track at exactly those moments, so no line can be missed.
+const RENDER = new URLSearchParams(location.search).has("render");
+if (RENDER) { window.__errs = []; addEventListener("error", (e) => window.__errs.push(e.message)); addEventListener("unhandledrejection", (e) => window.__errs.push(String(e.reason))); }
+const playVoice = (said) => { if (RENDER) { (window.__voice ||= []).push({ file: said.file, t: Date.now() }); return; } stopVoice(); voiceNow = new Audio(`/promo/voice/${said.file}`); voiceNow.play().catch(() => {}); };
+// A beat never fades out mid-sentence (the line was "saying in the next slide"): wait until the caption on screen —
+// and its voice line — has finished.
+// Spoken without a caption — for words already big on screen ("Harsh? On purpose." wasn't said). Like a caption it
+// waits for the line before it, and the next line waits for it. Script tools pick up voice("…") as well as caption(sc, "…").
+async function voice(text) {
+  const wait = capAt + capNeed - vt; if (wait > 0) await sleep(wait);
+  const said = SOUND && VOICE?.lines?.[text.replace(/\*/g, "")]; capAt = vt; capNeed = said ? said.ms + 250 : 0;
+  if (said) playVoice(said);
+}
+const hold = () => { const w = capAt + capNeed - vt; return w > 0 ? sleep(w) : Promise.resolve(); };
+const readMs = (text) => Math.max(2600, text.split(" ").length * 430 + 1300);
+async function caption(scene, text, pos = "bottom", cls = "") {
+  const wait = capAt + capNeed - vt; if (wait > 0) await sleep(wait);
+  const said = SOUND && VOICE?.lines?.[text.replace(/\*/g, "")];
+  capAt = vt; capNeed = said ? said.ms + 350 : readMs(text);   // voiced: wait for the line itself, not a reading-time floor
+  if (said) playVoice(said);
+  scene.querySelectorAll(".cap").forEach((c) => anim(c, [{ opacity: 1 }, { opacity: 0, transform: "translateY(-14px)" }], { duration: 300 }).finished.then(() => c.remove()));
+  let hi = false; const words = text.split(" ").map((w) => { const open = w.startsWith("*"), close = w.endsWith("*") || /\*[.,!?]$/.test(w); if (open) hi = true; const out = `<span class="w${hi ? " y" : ""}">${w.replace(/\*/g, "")}</span>`; if (close) hi = false; return out; });
+  const el = h(`<div class="cap ${pos} ${cls}">${words.join(" ")}</div>`);
+  scene.appendChild(el);
+  el.querySelectorAll(".w").forEach((w, i) => anim(w, [{ opacity: 0, transform: "translateY(28px) scale(.9)" }, { opacity: 1, transform: "none" }], { duration: 520, delay: i * 70, easing: BACK }));
+  return el;
+}
+async function moveTo(x, y, ms = 700) {
+  if (cursor.style.opacity !== "1") { cursor.style.opacity = "1"; cursor.style.transform = `translate(${x + 120}px, ${y + 90}px)`; }
+  const from = cursor.style.transform; cursor.style.transform = `translate(${x}px, ${y}px)`;
+  await anim(cursor, [{ transform: from }, { transform: `translate(${x}px, ${y}px)` }], { duration: ms, easing: "cubic-bezier(.45,.05,.2,1)", fill: "none" }).finished.catch(() => {});
+}
+async function click(el) {
+  const p = at(el); await moveTo(p.x - 6, p.y - 4);
+  anim(cursor, [{ transform: cursor.style.transform }, { transform: cursor.style.transform + " scale(.82)" }, { transform: cursor.style.transform }], { duration: 220, fill: "none" });
+  const r = h(`<div class="ripple" style="left:${p.x}px;top:${p.y}px"></div>`); stage.appendChild(r);
+  anim(r, [{ transform: "scale(.4)", opacity: 1 }, { transform: "scale(3.2)", opacity: 0 }], { duration: 600, easing: "ease-out" }).finished.then(() => r.remove());
+  await sleep(180);
+}
+const hideCursor = () => { cursor.style.opacity = "0"; };
+async function count(el, from, to, ms, fmt = (v) => v) { const t0 = vt; while (vt - t0 < ms) { const k = Math.min(1, (vt - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(Math.round(from + (to - from) * e)); await sleep(16); } el.textContent = fmt(to); }
+async function typeIn(el, text, ms = 45) { el.textContent = ""; for (const ch of text) { el.textContent += ch; await sleep(ms); } }
+function flyChip(scene, html, from, to, ms = 800) {
+  const f = h(`<div class="fly">${html}</div>`); scene.appendChild(f);
+  const a = anim(f, [{ transform: `translate(${from.x}px, ${from.y}px) scale(1)`, opacity: 1 }, { transform: `translate(${(from.x + to.x) / 2}px, ${Math.min(from.y, to.y) - 120}px) scale(1.15)`, opacity: 1, offset: 0.5 }, { transform: `translate(${to.x}px, ${to.y}px) scale(.6)`, opacity: 0 }], { duration: ms, easing: "cubic-bezier(.5,0,.3,1)" });
+  a.finished.then(() => f.remove()).catch(() => {}); return a;
+}
+function shake(el, px = 12, ms = 450) { return anim(el, [0, 1, 2, 3, 4, 5].map((i) => ({ transform: `translateX(${i % 2 ? -px : px}px)` })).concat([{ transform: "none" }]), { duration: ms, easing: "linear", fill: "none" }); }
+function burst(scene, x, y, n = 36, colors = ["#ffd23f", "#2fe3c0", "#ff5a6e", "#b69cff", "#4fa8ff", "#fff"]) {
+  for (let i = 0; i < n; i++) { const c = h(`<i class="conf" style="left:${x}px;top:${y}px;background:${colors[i % colors.length]}"></i>`); scene.appendChild(c);
+    const a = Math.random() * Math.PI * 2, d = 220 + Math.random() * 420, r = Math.random() * 720;
+    anim(c, [{ transform: "translate(0,0) rotate(0)", opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d + 260}px) rotate(${r}deg)`, opacity: 0 }], { duration: 1500 + Math.random() * 700, easing: "cubic-bezier(.15,.7,.3,1)" }).finished.then(() => c.remove()).catch(() => {}); }
+}
+
+// ---------------- shared pieces ----------------
+const HABITS = [["Water on waking", "Body"], ["Morning walk", "Body"], ["Gym", "Body"], ["Read 20 pages", "Mind"], ["Meditation", "Mind"], ["Tidy desk", "Home"]];
+const PICK = { "Drink water": "bottle", "Meditation": "meditate", "Learning": "book", "Read 20 pages": "book", "Steps": "walker", "Plan tomorrow": "pen", "Evening stretch": "walker", "Journal": "pen", "Deep work block": "book", "Weekly reset": "broom", "Cook dinner": "plate", "Run 5 km": "run", "Cold shower": "shower" };
+const hIcon = (t) => habitIcon(t, '<circle cx="12" cy="12" r="7"/>', PICK[t]), hCol = (t) => habitColor(t, PICK[t], null, "#8fd6ff");
+const habitCard = ([t, d], pts) => { const col = hCol(t), ic = hIcon(t);
+  return `<div class="card panel"><span class="ic" style="background:${col}">${S(ic, 44, "#10162e", 2)}</span><div><div class="t">${t}</div><div class="m">${d} · goal or minimum</div></div><span class="pts pill" style="opacity:0">+${pts}</span><span class="chk">${S('<path d="M5 12.5l4.5 4.5L19 7"/>', 30, "#10162e", 3)}</span></div>`; };
+function hud(tier, div, rp, pct) {
+  return `<div class="hud panel"><span class="em">${emblem(tier, div, 92)}</span><div class="rk">${tier} ${div}<small>Season 3 · day 12</small></div>
+    <div style="flex:1"><div class="bar"><i style="width:${pct}%"></i></div></div><div class="rp"><span class="rpn">${rp}</span> rank pts</div></div>`;
+}
+const LEARN = ["Learning", "Mind"], STEPS = ["Steps", "Body"];
+
+// ---- scoring-scene pieces (habit tiles with what they pay / cost, the right-click "why" pop-up) ----
+const tileCard = ([t, d], plus, minus) => { const col = hCol(t), ic = hIcon(t);
+  return `<div class="card panel"><span class="ic" style="background:${col}">${S(ic, 44, "#10162e", 2)}</span><div><div class="t">${t}</div><div class="m">${d}</div><div class="stk"><b class="pl">+${plus}</b><b class="mi">−${minus}</b></div></div><span class="chk">${S('<path d="M5 12.5l4.5 4.5L19 7"/>', 30, "#10162e", 3)}</span></div>`; };
+const setStake = (card, html) => { const k = card.querySelector(".stk"); k.innerHTML = html; anim(k, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: BACK }); };
+async function rightClick(sc, el) { await click(el); const p = at(el), t = h(`<div class="rcl" style="left:${p.x + 18}px;top:${p.y + 14}px">Right-click</div>`); sc.appendChild(t);
+  anim(t, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none", offset: .2 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 1300 }).finished.then(() => t.remove()).catch(() => {}); await sleep(250); }
+const lns = (rows) => rows.map(([l, v, cls]) => `<div class="ln${cls ? " " + cls : ""}"><span>${l}</span><b>${v}</b></div>`).join("");
+const whyBox = (cls, title, rows) => `<div class="wbx ${cls}"><small>${title}</small>${lns(rows)}</div>`;
+function whyPop(sc, title, boxes, x, y) { const p = h(`<div class="whyp panel" style="left:${x}px;top:${y}px"><h4>${title}</h4>${boxes.join("")}</div>`); sc.appendChild(p);
+  anim(p, [{ opacity: 0, transform: "translateY(-16px) scale(.94)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: BACK });
+  [...p.querySelectorAll(".wbx")].forEach((b, i) => anim(b, [{ opacity: 0, transform: "translateX(-20px)" }, { opacity: 1, transform: "none" }], { duration: 380, delay: 200 + i * 220, easing: BACK, fill: "backwards" })); return p; }
+
+// ---------------- scenes ----------------
+const SCENES = [
+  { name: "hook", dur: 17000, async run(sc) {
+    // Story: sheets / apps / subscriptions are only checkmarks, no reward → we quit; yet we play games for hours →
+    // then the next scene introduces Kaizen.
+    sc.classList.add("dark");
+    const D = ["M", "T", "W", "T", "F", "S", "S"], NM = ["Gym", "Read", "Sleep by 11", "Meditate"];
+    const xls = `<div class="tool"><h5>habits_2026.xlsx</h5><div class="xls"><i class="hd"></i>${D.map((d) => `<i class="hd">${d}</i>`).join("")}${NM.map((n) => `<i class="nm">${n}</i>${D.map(() => `<i class="c"></i>`).join("")}`).join("")}</div></div>`;
+    const app = `<div class="tool"><h5>Daily Habits</h5><div class="alist">${NM.map((n) => `<div><span class="cb"></span>${n}</div>`).join("")}</div></div>`;
+    const sub = `<div class="tool"><h5>Habit Tracker Premium</h5><div class="subc"><b>Unlock streaks</b><div class="pr">$9.99<small> / month</small></div><div class="btn">Subscribe</div></div></div>`;
+    const tools = h(`<div class="tools">${xls}${app}${sub}</div>`); sc.appendChild(tools); [...tools.children].forEach((c, i) => pop(c, i * 160));
+    await caption(sc, "Tried every app, *still not disciplined?*", "top");
+    const cells = [...tools.querySelectorAll(".xls .c")], cbs = [...tools.querySelectorAll(".alist .cb")];
+    for (let d = 0; d < 7; d++) {   // ticks every day at first, then fewer, then none
+      for (let r = 0; r < 4; r++) if (d < 2 || (d < 4 && r < 4 - d)) cells[r * 7 + d].textContent = "✓";
+      if (d < 4 && cbs[d]) { cbs[d].classList.add("on"); cbs[d].textContent = "✓"; }
+      await sleep(260);
+    }
+    await sleep(300);
+    await caption(sc, "Just checkmarks. *No reward, so we quit.*", "top");
+    for (const t of tools.children) { t.classList.add("off"); const st = h(`<div class="stamp">QUIT</div>`); t.appendChild(st); anim(st, [{ transform: "translate(-50%,-50%) rotate(-14deg) scale(2.4)", opacity: 0 }, { transform: "translate(-50%,-50%) rotate(-14deg) scale(1)", opacity: 1 }], { duration: 300, easing: "cubic-bezier(.6,0,.4,1)" }); shake(sc, 6, 200); await sleep(380); }
+    await sleep(1600);
+    const fade = (els) => { els.forEach((e) => anim(e, [{ opacity: 1 }, { opacity: 0 }], { duration: 400 }).finished.then(() => e.remove()).catch(() => {})); };
+    await hold(); fade([tools, ...sc.querySelectorAll(".cap")]); await sleep(450); capAt = 0; capNeed = 0;
+    const gm = h(`<div class="gwin"><svg class="gbg" viewBox="0 0 1000 560" preserveAspectRatio="none"><defs><linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06102e"/><stop offset=".6" stop-color="#173a7a"/><stop offset="1" stop-color="#2b5fa8"/></linearGradient><radialGradient id="gmoon"><stop offset="0" stop-color="#fff8d6"/><stop offset=".55" stop-color="#ffe9a3"/><stop offset="1" stop-color="#ffe9a3" stop-opacity="0"/></radialGradient><linearGradient id="gground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8a4f"/><stop offset="1" stop-color="#174d2c"/></linearGradient></defs><rect width="1000" height="560" fill="url(#gsky)"/><circle cx="341" cy="98" r="1.6" fill="#fff" opacity="0.9"/><circle cx="59" cy="78" r="2.2" fill="#fff" opacity="0.5"/><circle cx="384" cy="209" r="1.2" fill="#fff" opacity="0.9"/><circle cx="229" cy="69" r="1.2" fill="#fff" opacity="0.7"/><circle cx="438" cy="77" r="1.2" fill="#fff" opacity="0.5"/><circle cx="574" cy="168" r="1.2" fill="#fff" opacity="0.9"/><circle cx="136" cy="117" r="2.2" fill="#fff" opacity="0.9"/><circle cx="606" cy="75" r="2.2" fill="#fff" opacity="0.9"/><circle cx="416" cy="72" r="1.2" fill="#fff" opacity="0.5"/><circle cx="580" cy="94" r="1.6" fill="#fff" opacity="0.7"/><circle cx="157" cy="198" r="1.2" fill="#fff" opacity="0.9"/><circle cx="325" cy="203" r="2.2" fill="#fff" opacity="0.5"/><circle cx="115" cy="208" r="2.2" fill="#fff" opacity="0.9"/><circle cx="202" cy="155" r="1.2" fill="#fff" opacity="0.9"/><circle cx="739" cy="76" r="2.2" fill="#fff" opacity="0.5"/><circle cx="643" cy="112" r="1.6" fill="#fff" opacity="0.9"/><circle cx="554" cy="169" r="1.6" fill="#fff" opacity="0.7"/><circle cx="609" cy="176" r="1.6" fill="#fff" opacity="0.7"/><circle cx="264" cy="106" r="2.2" fill="#fff" opacity="0.5"/><circle cx="93" cy="207" r="1.6" fill="#fff" opacity="0.9"/><circle cx="516" cy="147" r="2.2" fill="#fff" opacity="0.7"/><circle cx="304" cy="215" r="1.2" fill="#fff" opacity="0.5"/><circle cx="534" cy="167" r="1.2" fill="#fff" opacity="0.7"/><circle cx="165" cy="185" r="1.6" fill="#fff" opacity="0.5"/><circle cx="694" cy="79" r="2.2" fill="#fff" opacity="0.9"/><circle cx="818" cy="140" r="1.6" fill="#fff" opacity="0.9"/><circle cx="368" cy="212" r="1.6" fill="#fff" opacity="0.9"/><circle cx="826" cy="176" r="1.2" fill="#fff" opacity="0.5"/><circle cx="977" cy="129" r="1.6" fill="#fff" opacity="0.9"/><circle cx="690" cy="76" r="1.2" fill="#fff" opacity="0.9"/><circle cx="728" cy="139" r="2.2" fill="#fff" opacity="0.9"/><circle cx="707" cy="174" r="1.6" fill="#fff" opacity="0.9"/><circle cx="405" cy="231" r="1.6" fill="#fff" opacity="0.5"/><circle cx="973" cy="178" r="1.6" fill="#fff" opacity="0.5"/><circle cx="635" cy="89" r="1.6" fill="#fff" opacity="0.5"/><circle cx="233" cy="256" r="1.6" fill="#fff" opacity="0.5"/><circle cx="766" cy="123" r="1.6" fill="#fff" opacity="0.7"/><circle cx="948" cy="187" r="1.2" fill="#fff" opacity="0.5"/><circle cx="469" cy="162" r="2.2" fill="#fff" opacity="0.7"/><circle cx="914" cy="95" r="1.6" fill="#fff" opacity="0.9"/><circle cx="295" cy="240" r="1.6" fill="#fff" opacity="0.7"/><circle cx="709" cy="157" r="1.2" fill="#fff" opacity="0.5"/><circle cx="820" cy="120" r="70" fill="url(#gmoon)" opacity=".55"/><circle cx="820" cy="120" r="34" fill="#fff6cf"/><path d="M0 330 L120 230 L220 300 L340 200 L470 310 L590 220 L720 300 L860 210 L1000 290 L1000 560 L0 560Z" fill="#1a3266"/><path d="M0 360 L90 300 L200 350 L310 280 L430 350 L560 290 L690 355 L820 300 L1000 350 L1000 560 L0 560Z" fill="#203f78"/><path d="M0 400 C150 360 300 380 450 395 C620 412 800 368 1000 392 L1000 560 L0 560Z" fill="#1f6a3d"/><path d="M0 420 C200 405 400 418 600 412 C780 407 900 414 1000 410 L1000 560 L0 560Z" fill="url(#gground)"/><path d="M0 420 C200 405 400 418 600 412 C780 407 900 414 1000 410" fill="none" stroke="#5fc77a" stroke-width="6"/><g transform="translate(60,372)"><rect x="-5" y="0" width="10" height="26" fill="#3b2a1a"/><path d="M0 -46 L24 4 L-24 4Z" fill="#14502e"/><path d="M0 -30 L28 14 L-28 14Z" fill="#18603a"/></g><g transform="translate(110,380)"><rect x="-5" y="0" width="10" height="26" fill="#3b2a1a"/><path d="M0 -46 L24 4 L-24 4Z" fill="#14502e"/><path d="M0 -30 L28 14 L-28 14Z" fill="#18603a"/></g><g transform="translate(930,366)"><rect x="-5" y="0" width="10" height="26" fill="#3b2a1a"/><path d="M0 -46 L24 4 L-24 4Z" fill="#14502e"/><path d="M0 -30 L28 14 L-28 14Z" fill="#18603a"/></g><g transform="translate(885,376)"><rect x="-5" y="0" width="10" height="26" fill="#3b2a1a"/><path d="M0 -46 L24 4 L-24 4Z" fill="#14502e"/><path d="M0 -30 L28 14 L-28 14Z" fill="#18603a"/></g></svg><div class="gh"><span class="lvl">LV <span class="n">41</span></span><span>HP</span><span class="gb hp"><i></i></span><span>XP</span><span class="gb xpb"><i></i></span><span class="coins"><span class="gc"></span> <span class="cn">1,240</span></span><span class="clock">🕐 <span class="ck">11:40 PM</span></span></div>
+      <div class="hero">🧝</div><div class="mob">👾</div><div class="chest">🎁</div><div class="ban"></div></div>`); sc.appendChild(gm); pop(gm);
+    await caption(sc, "Yet we play games for hours. *Nobody forces us.*", "top");
+    const G = (q) => gm.querySelector(q), mob = G(".mob"), hero = G(".hero"), ban = G(".ban"), gpos = (el) => ({ x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop });
+    for (const [i, d] of [35, 48, 92].entries()) {   // three hits, the last one a crit
+      anim(hero, [{ transform: "none" }, { transform: "translateX(90px) rotate(12deg)" }, { transform: "none" }], { duration: 300 });
+      await sleep(160); anim(mob, [{ transform: "translateX(0)" }, { transform: "translateX(22px)" }, { transform: "translateX(-12px)" }, { transform: "none" }], { duration: 260 });
+      const m = gpos(mob), n = h(`<div class="dmgn" style="left:${m.x - 40 + i * 24}px;top:${m.y - 30}px">${i === 2 ? "CRIT " : ""}−${d}</div>`); gm.appendChild(n);
+      anim(n, [{ opacity: 0, transform: "scale(.5)" }, { opacity: 1, transform: "translateY(-40px) scale(1.15)", offset: .3 }, { opacity: 0, transform: "translateY(-90px)" }], { duration: 900 }).finished.then(() => n.remove()).catch(() => {});
+      if (i === 2) shake(gm, 10, 300); await sleep(420);
+    }
+    anim(mob, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.2) rotate(40deg)" }], { duration: 400, fill: "forwards" });
+    ban.textContent = "QUEST COMPLETE"; anim(ban, [{ opacity: 0, transform: "scale(1.6)" }, { opacity: 1, transform: "none" }], { duration: 400, easing: BACK, fill: "forwards" });
+    const ck = G(".ck"); ck.textContent = "1:15 AM";
+    await sleep(700);
+    const ch = G(".chest"); anim(ch, [{ opacity: 0, transform: "translateY(-120px)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: BACK, fill: "forwards" });
+    await sleep(500); anim(ch, [{ transform: "scale(1)" }, { transform: "scale(1.25) rotate(-8deg)" }, { transform: "scale(1)" }], { duration: 350 });
+    const cp = gpos(ch), cn = G(".cn"), co = G(".coins");
+    for (let k = 0; k < 8; k++) { const c = h(`<div class="coin" style="left:${cp.x - 19}px;top:${cp.y + 30}px"><span class="gc"></span></div>`); gm.appendChild(c);
+      const tx = co.offsetLeft - cp.x + 10, ty = co.offsetTop - cp.y - 40;
+      anim(c, [{ transform: "none", opacity: 1 }, { transform: `translate(${(k - 4) * 40}px, -140px)`, opacity: 1, offset: .4 }, { transform: `translate(${tx}px, ${ty}px) scale(.5)`, opacity: 0 }], { duration: 900, delay: k * 60 }).finished.then(() => c.remove()).catch(() => {}); }
+    count(cn, 1240, 1690, 1300, (v) => v.toLocaleString("en-US"));
+    await caption(sc, "Every move *pays you back.*", "top");
+    const xb = G(".xpb i"); anim(xb, [{ width: "55%" }, { width: "100%" }], { duration: 800, fill: "forwards" }); await sleep(850);
+    G(".lvl .n").textContent = "42"; ban.textContent = "LEVEL UP!"; anim(ban, [{ opacity: 0, transform: "scale(1.6)" }, { opacity: 1, transform: "none" }], { duration: 400, easing: BACK, fill: "forwards" });
+    const f = h(`<div class="flash" style="background:#ffe066"></div>`); gm.appendChild(f); anim(f, [{ opacity: .5 }, { opacity: 0 }], { duration: 500 });
+    burst(sc, 800, 330, 40); anim(xb, [{ width: "0%" }, { width: "18%" }], { duration: 600, fill: "forwards" });
+    ck.textContent = "2:47 AM"; anim(G(".clock"), [{ transform: "scale(1.4)", background: "rgba(255,90,110,.8)" }, { transform: "none" }], { duration: 600 });
+    await sleep(1800);
+  } },
+  { name: "kaizen", dur: 31000, async run(sc) {
+    // Introducing Kaizen: the logo, then every feature at a glance (each gets its own scene later), then the rush.
+    sc.classList.add("dark");
+    const lg = h(`<div class="ilogo"><img src="/favicon.svg" alt=""><h1>KAIZEN</h1></div>`); sc.appendChild(lg);
+    anim(lg, [{ opacity: 0, transform: "translate(-50%,-50%) scale(.6)", filter: "blur(10px)" }, { opacity: 1, transform: "translate(-50%,-50%)", filter: "blur(0)" }], { duration: 800, easing: BACK });
+    await caption(sc, "Introducing *Kaizen.*", "bottom");
+    await sleep(1800);
+    anim(lg, [{ top: "42%", transform: "translate(-50%,-50%)" }, { top: "120px", transform: "translate(-50%,-50%) scale(.55)" }], { duration: 700, easing: EASE, fill: "forwards" });
+    await sleep(500);
+    const F = [["✅", "#2fe3c0", "Habits", "Goal on good days, a minimum on hard ones"], ["🏆", "#ffd21f", "Ranks", "Climb Bronze to Pro, season by season"],
+      ["🎖️", "#ff8a7a", "Achievements", "Every milestone, on record"], ["🎒", "#b69cff", "Items", "Shields, boosters, rest days"],
+      ["⚔️", "#ff7ad9", "Quests & events", "Bosses, theme weekends, drops"], ["🛡️", "#7fdcff", "Focus", "Distractions blocked everywhere"],
+      ["🔌", "#b8f27a", "Your apps", "Steps, sleep, anything that shares data"], ["🤖", "#ffb347", "Your AI", "Log by chat. A local AI that gets you"]];
+    const g = h(`<div class="feats">${F.map(([e, c, t, d]) => `<div class="feat panel"><span class="fi" style="background:${c}">${e}</span><b>${t}</b><span>${d}</span></div>`).join("")}</div>`); sc.appendChild(g);
+    [...g.children].forEach((c, i) => pop(c, i * 230));
+    await caption(sc, "Everything a game gives you, *built on your real life.*", "bottom", "small");
+    await voice("Habits, ranks, achievements, items, quests and events, a blocker, your apps, and your own AI.");
+    await sleep(1200);
+    const fadeOut = async (els) => { await hold(); els.forEach((e) => anim(e, [{ opacity: 1 }, { opacity: 0 }], { duration: 400 }).finished.then(() => e.remove()).catch(() => {})); await sleep(450); capAt = 0; capNeed = 0; };
+    await fadeOut([g, ...sc.querySelectorAll(".cap")]);
+    // Make it yours: own habits, own weights, own events — built with your own AI
+    const mine = h(`<div class="mine">
+      <div class="mcard panel"><h4>Your habits</h4><div class="mrow">✅ Gym · 45 min</div><div class="mrow">📖 Read 20 pages</div><div class="mrow add"><span class="nt">+ Add habit</span></div></div>
+      <div class="mcard panel"><h4>Your weights</h4><span style="font:700 19px var(--body);color:#cfe0ff">How much it pays, and costs to miss</span><div class="mwts">${["Tiny", "Small", "Medium", "Big", "Huge"].map((w) => `<i>${w}</i>`).join("")}</div><div class="mrow wres" style="opacity:0">🏋️ Gym → Big · pays more, costs more to miss</div></div>
+      <div class="mcard panel"><h4>Your events</h4><div class="bub me" style="opacity:0">Add an exam-week event: study pays double</div><div class="bub ai" style="opacity:0">🤖 <b>Done ✓</b> Exam week · Mind ×2 · 7 days</div></div></div>`); sc.appendChild(mine);
+    [...mine.children].forEach((c, i) => pop(c, i * 160));
+    await caption(sc, "Fully yours. *Add habits, set weights, create events.*", "bottom", "small");
+    const nt = mine.querySelector(".nt"); await sleep(400); await typeIn(nt, "🧘 Evening stretch", 45); nt.parentElement.classList.remove("add");
+    const wts = [...mine.querySelectorAll(".mwts i")]; for (let i = 0; i <= 3; i++) { wts.forEach((w) => w.classList.remove("on")); wts[i].classList.add("on"); await sleep(220); }
+    anim(wts[3], [{ transform: "scale(1.3)" }, { transform: "none" }], { duration: 300, easing: BACK });
+    const wr = mine.querySelector(".wres"); wr.style.opacity = "1"; anim(wr, [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 400, easing: BACK }); await sleep(400);
+    const [me, ai] = mine.querySelectorAll(".bub");
+    me.style.opacity = "1"; anim(me, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 400, easing: BACK }); await sleep(900);
+    ai.style.opacity = "1"; anim(ai, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 400, easing: BACK });
+    await caption(sc, "Extend it any way you like, *with your own AI.*", "bottom", "small");
+    await hold(); await sleep(400);
+    await fadeOut([mine, lg, ...sc.querySelectorAll(".cap")]);
+    await caption(sc, "Earn rewards. Climb ranks. *Unlock achievements.*", "top");
+    const T = DATA.tiers, COL = { Bronze: "#ffd2a8", Silver: "#e3e9f2", Gold: "#ffd84a", Diamond: "#7fe0ff", Mythic: "#d9a6ff", Legendary: "#ff8a7a", Masters: "#b8f27a", Pro: "#ffe066" };
+    const e = h(`<div class="bigem" style="top:52%">${emblem(T[0], "I", 360)}</div>`); sc.appendChild(e);
+    const l = h(`<div class="tierlbl" style="top:760px;color:${COL[T[0]]}">${T[0].toUpperCase()}</div>`); sc.appendChild(l);
+    anim(e, [{ transform: "translate(-50%,-50%) scale(2.2)", opacity: 0, filter: "blur(8px)" }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, filter: "blur(0)" }], { duration: 450, easing: "cubic-bezier(.6,0,.4,1)" });
+    pop(l, 100); await sleep(700);
+    for (let i = 1; i < T.length; i++) {
+      const last = i === T.length - 1, t = T[i];
+      e.innerHTML = emblem(t, last ? "" : "I", 360); l.textContent = t.toUpperCase(); l.style.color = COL[t] || "#fff";
+      anim(e, [{ transform: "translate(-50%,-50%) scale(.7)", filter: "brightness(2.2)" }, { transform: "translate(-50%,-50%) scale(1.08)", filter: "brightness(1.2)", offset: .6 }, { transform: "translate(-50%,-50%) scale(1)", filter: "none" }], { duration: last ? 600 : 300, easing: BACK });
+      anim(l, [{ transform: "scale(1.25)" }, { transform: "none" }], { duration: 260, easing: BACK });
+      if (!last) { shake(sc, 3 + i, 160); await sleep(Math.max(170, 430 - i * 45)); continue; }
+      shake(sc, 18, 420); burst(sc, 800, 504, 60, ["#ffe066", "#ff4fd8", "#fff", "#2fe3c0"]);
+      const rg = h(`<div class="ripple" style="left:800px;top:504px;border-color:#ffe066;border-width:8px"></div>`); sc.appendChild(rg);
+      anim(rg, [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(40)", opacity: 0 }], { duration: 900, easing: "ease-out" });
+      const f = h(`<div class="flash" style="background:#fff"></div>`); sc.appendChild(f); anim(f, [{ opacity: .45 }, { opacity: 0 }], { duration: 600 });
+    }
+    await sleep(500);
+    const ta = h(`<div class="toast panel" style="top:330px"><span class="ti" style="font-size:28px">🏆</span><div><b>Achievement unlocked</b><span>Iron Will · 30 days without a miss</span></div></div>`); sc.appendChild(ta);
+    anim(ta, [{ transform: "translateX(560px)" }, { transform: "none" }], { duration: 550, easing: BACK });
+    await sleep(2200);
+  } },
+  { name: "day", dur: 10260, async run(sc) {
+    sc.appendChild(h(hud("Mythic", "I", 40, 8)));
+    const g = h(`<div class="grid6">${HABITS.map((x, i) => habitCard(x, [2, 4, 5, 3, 2, 3][i])).join("")}</div>`); sc.appendChild(g);
+    pop(sc.querySelector(".hud")); [...g.children].forEach((c, i) => pop(c, 120 + i * 70));
+    await caption(sc, "Your habits. Your work. Your focus. *One game.*");
+    await sleep(900);
+    const rpn = sc.querySelector(".rpn"), target = sc.querySelector(".rp"); let rp = 40;
+    for (const i of [0, 1, 3]) {
+      const c = g.children[i]; await click(c.querySelector(".chk")); c.classList.add("done");
+      anim(c.querySelector(".chk"), [{ transform: "scale(.6)" }, { transform: "scale(1.15)" }, { transform: "none" }], { duration: 420, easing: BACK });
+      const pts = c.querySelector(".pts"); anim(pts, [{ opacity: 0, transform: "translateY(-50%) scale(.5)" }, { opacity: 1, transform: "translateY(-50%) scale(1)" }], { duration: 380, easing: BACK });
+      const v = Number(pts.textContent.slice(1)); flyChip(sc, `<span class="pill">+${v}</span>`, at(pts), at(target), 850);
+      await sleep(700); count(rpn, rp, rp + v * 10, 400); rp += v * 10;
+      sc.querySelector(".hud .bar i").style.width = `${8 + (rp - 40) / 6}%`;
+    }
+    hideCursor(); await sleep(900);
+  } },
+  { name: "auto", dur: 15000, async run(sc) {
+    // Three ways a habit gets logged: you (tap or type), your AI (reports what you did), your apps (they just keep
+    // their own data — Kaizen reads it, or they ping Kaizen).
+    sc.appendChild(h(hud("Mythic", "I", 130, 23)));
+    const g = h(`<div class="grid6" style="top:420px">${[HABITS[0], HABITS[2], LEARN, STEPS, HABITS[3], HABITS[4]].map((x, i) => habitCard(x, [2, 4, 6, 5, 3, 2][i])).join("")}</div>`); sc.appendChild(g);
+    [0, 1, 4].forEach((i) => g.children[i].classList.add("done"));
+    const row = h(`<div class="ways"></div>`); sc.appendChild(row);
+    await caption(sc, "Three ways it gets logged.");
+    const WAYS = [
+      ["👆", "1 · You", "Tap it, or type it", "<code class='typed'></code>", 5, "@done meditation", "One: *you.* Tap it, or type it."],
+      ["🤖", "2 · Your AI", "Tells Kaizen what you did", "📚 +45 min learning", 2, null, "Two: *your AI* tells Kaizen what you did."],
+      ["🔌", "3 · Your apps", "They just keep their own data. Kaizen reads it.", "🏃 8,400 steps counted", 3, null, "Three: *your apps.* They keep their own data, and Kaizen reads it."],
+    ];
+    for (const [e, t, sub, chip, idx, typed, said] of WAYS) {
+      await voice(said);
+      const to = h(`<div class="way panel"><span class="ti">${e}</span><b>${t}</b><span>${sub}</span><em class="wchip" style="opacity:${typed ? 1 : 0}">${chip}</em></div>`); row.appendChild(to);
+      anim(to, [{ transform: "translateY(-40px) scale(.9)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 600, easing: BACK });
+      await sleep(650);
+      if (typed) { const c = to.querySelector(".typed"); for (let k = 1; k <= typed.length; k++) { c.textContent = typed.slice(0, k); await sleep(45); } await sleep(250); }
+      else anim(to.querySelector(".wchip"), [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: BACK, fill: "forwards" });
+      const c = g.children[idx]; c.classList.add("done");
+      anim(c, [{ boxShadow: "0 7px 0 #0d1f5c, 0 0 0 0 rgba(47,227,192,0)" }, { boxShadow: "0 7px 0 #0d1f5c, 0 0 0 10px rgba(47,227,192,.55)" }, { boxShadow: "0 7px 0 #0d1f5c, 0 0 0 0 rgba(47,227,192,0)" }], { duration: 900 });
+      const pts = c.querySelector(".pts"); anim(pts, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+      flyChip(sc, `<span class="pill">${pts.textContent}</span>`, at(pts), at(sc.querySelector(".rp")), 850);
+      await sleep(1100);
+    }
+    await caption(sc, "Most of it *logs itself.* You just play.");
+    await sleep(2200);
+  } },
+  { name: "win", dur: 11610, async run(sc) {
+    sc.appendChild(h(hud("Mythic", "I", 220, 38)));
+    const w = h(`<div class="winbox panel"><div class="lbl"><span>Today</span><span class="sc">0 / 100</span></div><div class="winbar"><i></i><span class="line" style="left:55%" data-t="TODAY'S TARGET · 55"></span></div></div>`); sc.appendChild(w); pop(w);
+    await caption(sc, "Beat today's target. *Win the day.*");
+    const fill = w.querySelector(".winbar i"); anim(fill, [{ width: "0%" }, { width: "82%" }], { duration: 1600, easing: "cubic-bezier(.3,.6,.2,1)" });
+    count(w.querySelector(".sc"), 0, 82, 1600, (v) => `${v} / 100`); await sleep(1100);
+    const b = h(`<div class="banner">DAY WON</div>`); sc.appendChild(b);
+    anim(b, [{ transform: "translateX(-50%) scale(2.4)", opacity: 0 }, { transform: "translateX(-50%) scale(.95)", opacity: 1, offset: .7 }, { transform: "translateX(-50%) scale(1)", opacity: 1 }], { duration: 500, easing: "cubic-bezier(.6,0,.4,1)" });
+    await sleep(380); shake(sc, 10, 300); burst(sc, 800, 300, 40);
+    for (let i = 0; i < 6; i++) flyChip(sc, `<span class="pill">+pts</span>`, { x: 500 + i * 120, y: 420 }, at(sc.querySelector(".rp")), 900 + i * 60);
+    await sleep(900); count(sc.querySelector(".rpn"), 220, 410, 600);
+    anim(sc.querySelector(".hud .bar i"), [{ width: "38%" }, { width: "70%" }], { duration: 700 });
+    await sleep(900);
+    anim(b, [{ opacity: 1 }, { opacity: 0, transform: "translateX(-50%) translateY(-30px)" }], { duration: 400 });
+    const line = w.querySelector(".line"); await caption(sc, "Climb higher, *the target rises.*");
+    line.dataset.t = "NEXT RANK · 68"; anim(line, [{ left: "55%" }, { left: "68%" }], { duration: 900, easing: BACK }); line.style.left = "68%";
+    anim(fill, [{ width: "82%" }, { width: "60%" }], { duration: 900 }); w.querySelector(".sc").textContent = "60 / 100";
+    await sleep(1500);
+  } },
+  { name: "levels", dur: 23625, async run(sc) {
+    await caption(sc, "Start small. *Habits unlock level by level.*", "top", "small");
+    const L = [["Body", [["Water on waking", "Morning walk"], ["Gym", "Cold shower"], ["Run 5 km"]]], ["Mind", [["Read 20 pages"], ["Meditation", "Journal"], ["Deep work block"]]], ["Home", [["Tidy desk"], ["Plan tomorrow", "Cook dinner"], ["Weekly reset"]]]];
+    const lane = ([name, levels]) => `<div class="lane panel lvl"><h3>${name}</h3>${levels.map((hs, k) => `<div class="lvbox${k ? " locked" : ""}" data-k="${k}"><div class="lvh"><b>Level ${k + 1}</b><span class="lvs">${k ? "🔒 2 steady weeks on level " + k : "open"}</span></div>${hs.map((t) => `<div class="hb"><span class="ic" style="background:${hCol(t)}">${S(hIcon(t), 26, "#10162e", 2)}</span><div>${t}<small>goal · minimum</small></div></div>`).join("")}</div>`).join("")}<div class="steady"><span>Steady weeks</span><div class="bar"><i style="width:0"></i></div><b class="sw">0 / 2</b></div></div>`;
+    const lib = h(`<div class="lib">${L.map(lane).join("")}</div>`); sc.appendChild(lib); [...lib.children].forEach((c, i) => pop(c, i * 140));
+    await sleep(1100);
+    const unlock = async (laneIdx, k) => {
+      const ln = lib.children[laneIdx], bar = ln.querySelector(".steady .bar i"), sw = ln.querySelector(".sw");
+      anim(bar, [{ width: "0%" }, { width: "100%" }], { duration: 1200 }); bar.style.width = "100%"; count(sw, 0, 2, 1200, (v) => `${v} / 2`); await sleep(1300);
+      const box = ln.querySelector(`.lvbox[data-k="${k}"]`); box.classList.remove("locked"); box.querySelector(".lvs").textContent = "unlocked ✨";
+      anim(box, [{ transform: "scale(.94)", filter: "grayscale(1)" }, { transform: "scale(1.04)", filter: "grayscale(0)" }, { transform: "none" }], { duration: 600, easing: BACK });
+      [...box.querySelectorAll(".hb")].forEach((hb, i) => anim(hb, [{ opacity: 0, transform: "translateX(-30px)" }, { opacity: 1, transform: "none" }], { duration: 450, delay: 150 + i * 120, easing: BACK }));
+      burst(sc, at(box).x, at(box).y, 26);
+    };
+    await unlock(0, 1);
+    await caption(sc, "Stay steady, *the next level opens.*", "top", "small");
+    await unlock(1, 1);
+    await sleep(400);
+    await caption(sc, "No one changes overnight. *Kaizen never asks you to.*", "top", "small");
+    await sleep(2200);
+    await caption(sc, "Your habits, your rules. *Add or tweak any of them.*", "top", "small");
+    const homeL1 = lib.children[2].querySelector('.lvbox[data-k="0"]'), add = h(`<div class="hb add">+ Add habit</div>`); homeL1.appendChild(add);
+    anim(add, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); await sleep(300);
+    await click(add); add.classList.remove("add");
+    add.innerHTML = `<span class="ic" style="background:${hCol("Evening stretch")}">${S(hIcon("Evening stretch"), 26, "#10162e", 2)}</span><div><span class="tt"></span><small>goal · minimum</small></div>`;
+    await typeIn(add.querySelector(".tt"), "Evening stretch", 50); hideCursor();
+    anim(add, [{ boxShadow: "0 0 0 0 rgba(47,227,192,0)" }, { boxShadow: "0 0 0 8px rgba(47,227,192,.6)" }, { boxShadow: "0 0 0 0 rgba(47,227,192,0)" }], { duration: 800 });
+    await sleep(1400);
+  } },
+  { name: "habit", dur: 21600, async run(sc) {
+    await caption(sc, "Every habit, *your way.*", "top", "small");
+    const ed = h(`<div class="editor panel"><h3>New habit</h3>
+      <div class="fld"><label>Name</label><div class="val" data-f="name"></div></div>
+      <div class="fld"><label>Goal</label><div class="val" data-f="full"></div><em>what you do on a good day</em></div>
+      <div class="fld"><label>Minimum</label><div class="val" data-f="min"></div><em>the small version for a hard day: it still counts</em></div>
+      <div class="fld"><label>Extra mile</label><div class="val" data-f="over"></div><em>go beyond the goal, earn a bonus</em></div>
+      <div class="fld"><label>Days</label><div class="days">${["M", "T", "W", "T", "F", "S", "S"].map((d) => `<i>${d}</i>`).join("")}</div></div>
+      <div class="fld"><label>Due</label><div class="val" data-f="due"></div></div>
+      <div class="fld"><label>Weight</label><div class="wts">${["Tiny", "Small", "Medium", "Big", "Huge"].map((w) => `<i>${w}</i>`).join("")}</div></div></div>`);
+    sc.appendChild(ed); anim(ed, [{ opacity: 0, transform: "translateX(-60px)" }, { opacity: 1, transform: "none" }], { duration: 600, easing: BACK });
+    const f = (k) => ed.querySelector(`[data-f="${k}"]`);
+    await sleep(500); await typeIn(f("name"), "Gym", 70); await sleep(700);
+    await typeIn(f("full"), "45 min workout", 38); await sleep(700);
+    await caption(sc, "Goal on good days. Minimum on hard days. *Never zero.*", "top", "small");
+    await typeIn(f("min"), "10 push-ups at home", 38); await sleep(700);
+    await typeIn(f("over"), "90 min workout", 38); await sleep(700);
+    await caption(sc, "Pick the days. *Set when it's due.*", "top", "small");
+    for (const [i, d] of [...ed.querySelectorAll(".days i")].entries()) { if (i < 6) { d.classList.add("on"); anim(d, [{ transform: "scale(1.3)" }, { transform: "none" }], { duration: 250, easing: BACK }); } await sleep(110); }
+    await typeIn(f("due"), "by 8:00 pm", 45); await sleep(700);
+    await caption(sc, "Bigger habits pay more, *and cost more to miss.*", "top", "small");
+    const wts = [...ed.querySelectorAll(".wts i")]; for (let i = 0; i <= 3; i++) { wts.forEach((w) => w.classList.remove("on")); wts[i].classList.add("on"); await sleep(260); }
+    anim(wts[3], [{ transform: "scale(1.3)" }, { transform: "none" }], { duration: 300, easing: BACK });
+    await sleep(500);
+    const meter = (n, c) => `<span class="meter">${[1, 2, 3, 4, 5].map((k) => `<i style="${k <= n ? `background:${c}` : ""}"></i>`).join("")}</span>`;
+    const W = [["Drink water", "Tiny", 1], ["Read 20 pages", "Medium", 3], ["Gym", "Big", 4], ["Deep work block", "Huge", 5]];
+    const side = h(`<div class="wcol">${W.map(([t, w, n]) => `<div class="wcard panel"><span class="ic" style="background:${hCol(t)}">${S(hIcon(t), 30, "#10162e", 2)}</span><div class="wt"><b>${t}</b><small>${w}</small></div><div class="wm"><span>pays</span>${meter(n, "#ffd23f")}<span>miss</span>${meter(n, "#ff5a6e")}</div></div>`).join("")}</div>`);
+    sc.appendChild(side); [...side.children].forEach((c, i) => anim(c, [{ opacity: 0, transform: "translateX(60px)" }, { opacity: 1, transform: "none" }], { duration: 500, delay: i * 160, easing: BACK }));
+    await sleep(4800);
+  } },
+  { name: "score", dur: 17000, async run(sc) {
+    // Glimpse: right after making a habit — every tile shows what it pays and what a miss costs; Min vs Full;
+    // right-click shows the three outcomes; a second miss costs double. No items / events here (they come later).
+    const T = [[["Gym", "Body · 45 min"], 20, 26], [["Read 20 pages", "Mind · 20 pages"], 15, 20], [["Meditation", "Mind · 15 min"], 10, 14]];
+    const g = h(`<div class="grid6" style="top:170px">${T.map(([x, p, m]) => tileCard(x, p, m)).join("")}</div>`); sc.appendChild(g);
+    [...g.children].forEach((c, i) => pop(c, i * 120));
+    await caption(sc, "Every habit shows *what it pays, and what a miss costs.*", "bottom", "small");
+    await sleep(1400);
+    const [gym, read, med] = g.children;
+    await click(med.querySelector(".chk")); med.classList.add("done"); const mc = med.querySelector(".chk"); mc.classList.add("mn"); mc.innerHTML = "M";
+    anim(mc, [{ transform: "scale(.6)" }, { transform: "scale(1.15)" }, { transform: "none" }], { duration: 420, easing: BACK });
+    setStake(med, `<b class="pl">+3</b><small>Full: +7 more</small>`); await sleep(700);
+    await click(gym.querySelector(".chk")); gym.classList.add("done");
+    anim(gym.querySelector(".chk"), [{ transform: "scale(.6)" }, { transform: "scale(1.15)" }, { transform: "none" }], { duration: 420, easing: BACK });
+    setStake(gym, `<b class="pl">+20</b>`);
+    await caption(sc, "A hard day? *Min still counts.* Full pays more.", "bottom", "small");
+    await sleep(1200);
+    await rightClick(sc, read);
+    const r = at(read), pop1 = whyPop(sc, "Read 20 pages", [
+      whyBox("", "If you do it at Full", [["Done at Full", "+15"]]),
+      whyBox("min", "If you do it at Min", [["Done at Min", "+4"]]),
+      whyBox("bad", "If the day ends without it", [["Missed", "−20"]]),
+    ], r.x - 260, 350);
+    hideCursor();
+    await caption(sc, "Right-click any habit. *See exactly what's at stake.*", "bottom", "small");
+    await sleep(1600);
+    const miss = pop1.querySelector(".wbx.bad"); miss.querySelector("small").textContent = "Missed yesterday too";
+    miss.insertAdjacentHTML("beforeend", lns([["Missed again ×2", "−20"], ["Total", "−40", "tot"]]));
+    [...miss.querySelectorAll(".ln")].slice(1).forEach((l, i) => anim(l, [{ opacity: 0, transform: "translateX(-16px)" }, { opacity: 1, transform: "none" }], { duration: 380, delay: i * 260, easing: BACK, fill: "backwards" }));
+    anim(miss, [{ boxShadow: "0 0 0 0 rgba(255,90,110,0)" }, { boxShadow: "0 0 0 8px rgba(255,90,110,.55)" }, { boxShadow: "0 0 0 0 rgba(255,90,110,0)" }], { duration: 900, delay: 300 });
+    await caption(sc, "Miss it again the next day? *It costs double.*", "bottom", "small");
+    await sleep(1800);
+  } },
+  { name: "bad", dur: 8640, async run(sc) {
+    sc.appendChild(h(hud("Mythic", "II", 610, 62)));
+    const days = [["Mon", "w", "+"], ["Tue", "w", "+"], ["Wed", "w", "+"], ["Thu", "l", "−"], ["Fri", "l", "−"], ["Sat", "", ""], ["Sun", "", ""]];
+    const wk = h(`<div class="week">${days.map(([d, c, s]) => `<div class="day panel" data-c="${c}">${d}<b>${s ? "·" : ""}</b></div>`).join("")}</div>`); sc.appendChild(wk);
+    [...wk.children].forEach((c, i) => pop(c, i * 60));
+    await sleep(500);
+    for (let i = 0; i < 3; i++) { wk.children[i].classList.add("w"); wk.children[i].querySelector("b").textContent = "W"; await sleep(160); }
+    await caption(sc, "Slip once, *it stings.*");
+    const rpn = sc.querySelector(".rpn"), barI = sc.querySelector(".hud .bar i");
+    for (const [i, loss, px] of [[3, 60, 10], [4, 130, 24]]) {
+      await sleep(600); const d = wk.children[i]; d.classList.add("l"); d.querySelector("b").textContent = "L";
+      anim(d, [{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 380, easing: BACK });
+      const p = at(d), m = h(`<div class="dmg" style="left:${p.x - 70}px;top:${p.y - 160}px">−${loss}</div>`); sc.appendChild(m);
+      anim(m, [{ opacity: 0, transform: "translateY(20px) scale(.6)" }, { opacity: 1, transform: "none", offset: .25 }, { opacity: 1, transform: "translateY(-30px)", offset: .8 }, { opacity: 0, transform: "translateY(-50px)" }], { duration: 1500 });
+      shake(sc, px, 450); const f = h(`<div class="flash" style="background:#ff2040"></div>`); sc.appendChild(f); anim(f, [{ opacity: .35 }, { opacity: 0 }], { duration: 500 });
+      const cur = Number(rpn.textContent); count(rpn, cur, cur - loss, 500);
+      const wNow = barI.style.width || "62%", wNext = i === 3 ? "50%" : "26%"; anim(barI, [{ width: wNow }, { width: wNext }], { duration: 500 }); barI.style.width = wNext;
+      if (i === 3) { await sleep(500); await caption(sc, "Keep slipping, *it hurts more.*"); }
+    }
+    await sleep(1500);
+  } },
+  { name: "why", dur: 15525, async run(sc) {
+    sc.classList.add("dark");
+    const big = h(`<div class="harsh"><span>Harsh?</span></div>`); sc.appendChild(big); voice("Harsh?");
+    anim(big.firstElementChild, [{ opacity: 0, transform: "scale(1.6)", filter: "blur(10px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 700, easing: "cubic-bezier(.6,0,.4,1)" });
+    await sleep(1500); await voice("On purpose.");
+    const on = h(`<span class="y">On purpose.</span>`); big.appendChild(on);
+    anim(on, [{ opacity: 0, transform: "translateY(30px)" }, { opacity: 1, transform: "none" }], { duration: 500, easing: BACK }); await sleep(400); shake(sc, 10, 320);
+    await sleep(1600);
+    await caption(sc, "Easy streaks don't change anyone. *Earned ranks do.*", "bottom", "small");
+    await sleep(3400);
+    await caption(sc, "When every rank is hard to reach, *reaching it means something.*", "bottom", "small");
+    await sleep(3800);
+  } },
+  { name: "bag", dur: 6210, async run(sc) {
+    await caption(sc, "Your *toolkit.*", "top"); voice("Items for the days that go wrong, and the days you want to push.");
+    const g = h(`<div class="items">${DATA.items.map((it) => `<div class="it panel"><span class="ip">${itemPic(it, 98)}</span><div class="n">${it.name}</div><div class="d">${it.line}</div></div>`).join("")}</div>`); sc.appendChild(g);
+    [...g.children].forEach((c, i) => anim(c, [{ opacity: 0, transform: "translateY(40px) rotateX(40deg) scale(.9)" }, { opacity: 1, transform: "none" }], { duration: 650, delay: i * 70, easing: BACK }));
+    await sleep(4000);
+  } },
+  { name: "items-live", dur: 13230, async run(sc) {
+    const it = (id) => DATA.items.find((x) => x.id === id);
+    const t = h(`<div class="trio">
+      <div class="demo panel" id="d1"><h3>Shield</h3><div class="inset" style="padding:10px 18px;font:800 20px var(--body)">Today · lost</div><div class="big" style="color:var(--bad)">−<span class="n">120</span></div><div class="slot">${itemPic(it("shield"), 100)}</div></div>
+      <div class="demo panel" id="d2"><h3>Booster</h3><div class="card panel" style="width:100%;height:96px"><span class="ic" style="background:#ff7a59">${S(habitIcon("Gym"), 34, "#10162e", 2)}</span><div><div class="t">Gym</div><div class="m">done today</div></div></div><div class="big" style="color:var(--accent)">+<span class="n">5</span></div><div class="slot">${itemPic(it("booster-heavy"), 100)}</div></div>
+      <div class="demo panel" id="d3"><h3>Streak shield</h3><div class="inset" style="padding:10px 18px;font:800 20px var(--body)">Meditation · missed today</div><div class="big" style="color:#ffb347">🔥 <span class="n">21</span></div><div class="slot">${itemPic(it("streak-shield-mid"), 100)}</div></div></div>`);
+    sc.appendChild(t); [...t.children].forEach((c, i) => pop(c, i * 120));
+    const lines = ["Shield: soften a *bad day.*", "Booster: make a good day *count more.*", "Streak shield: one miss *won't break your streak.*"];
+    for (const [i, d] of [...t.children].entries()) {
+      await sleep(i ? 300 : 700);
+      await caption(sc, lines[i]);
+      const slot = d.querySelector(".slot svg"), big = d.querySelector(".big");
+      anim(slot, [{ transform: "none" }, { transform: "translateY(-150px) scale(1.25) rotate(-8deg)", offset: .5 }, { transform: "translateY(-130px) scale(0)", opacity: 0 }], { duration: 800, easing: "cubic-bezier(.5,0,.3,1)" });
+      await sleep(650);
+      anim(d, [{ boxShadow: "0 7px 0 #0d1f5c, 0 0 0 0 rgba(255,210,31,0)" }, { boxShadow: "0 7px 0 #0d1f5c, 0 0 0 14px rgba(255,210,31,.5)" }, { boxShadow: "0 7px 0 #0d1f5c, 0 0 0 0 rgba(255,210,31,0)" }], { duration: 900 });
+      if (i === 0) { await count(big.querySelector(".n"), 120, 45, 700); big.style.color = "#ffb3bd"; }
+      if (i === 1) { anim(big, [{ transform: "scale(1)" }, { transform: "scale(1.4)" }, { transform: "scale(1)" }], { duration: 500, easing: BACK }); await count(big.querySelector(".n"), 5, 8, 500); burst(sc, at(big).x, at(big).y, 18, ["#ffd23f", "#fff"]); }
+      if (i === 2) { const st = h(`<div class="stamp" style="top:150px;font-size:44px">STREAK SAFE</div>`); d.appendChild(st); anim(st, [{ transform: "rotate(-10deg) scale(2.2)", opacity: 0 }, { transform: "rotate(-10deg) scale(1)", opacity: 1 }], { duration: 380, easing: "cubic-bezier(.6,0,.4,1)" }); await count(big.querySelector(".n"), 21, 22, 300); shake(d, 6, 260); }
+      await sleep(1500);
+    }
+    await sleep(400);
+  } },
+  { name: "rest-emergency", dur: 36000, async run(sc) {
+    const it = (id) => DATA.items.find((x) => x.id === id);
+    // "The catch" (they are not free; say the drawbacks): the item card slides left, the costs pop in on the right.
+    const theCatch = async (card, rows, caps, said, onRow = () => {}) => {
+      await caption(sc, caps, "top", "small"); voice(said);   // waits out the previous line's reading time; the card + rows arrive with it
+      await anim(card, [{ transform: "none" }, { transform: "translateX(-305px)" }], { duration: 500, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" }).finished;
+      const c = h(`<div class="rcatch panel"><h3>⚠️ The catch</h3>${rows.map(([t, s]) => `<div class="crow" style="opacity:0"><span class="x">−</span><div><b>${t}</b><small>${s}</small></div></div>`).join("")}</div>`);
+      sc.appendChild(c); anim(c, [{ opacity: 0, transform: "translateX(80px)" }, { opacity: 1, transform: "none" }], { duration: 500, easing: BACK });
+      // All rows at once ("one time only, quickly, not one by one"), one caption.
+      [...c.querySelectorAll(".crow")].forEach((r, i) => anim(r, [{ opacity: 0, transform: "translateX(40px) scale(.9)" }, { opacity: 1, transform: "none" }], { duration: 380, delay: i * 70, easing: BACK, fill: "forwards" }));
+      shake(c, 6, 260); onRow(0);
+      return c;
+    };
+    const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const L = h(`<div class="rpanel panel" style="left:455px"><h3>${itemPic(it("rest-day"), 44)} Rest day</h3>
+      <div class="rweek">${days.map((d, i) => `<div class="rd${i < 3 ? " w" : ""}" data-i="${i}"><small>${d}</small><b>${i < 3 ? "W" : ""}</b></div>`).join("")}</div>
+      <div class="rnote"><span class="streak">🔥 <b class="n">12</b> day streak</span><span class="sm"></span></div></div>`);
+    const R = h(`<div class="rpanel panel" style="left:455px"><h3>${itemPic(it("emergency"), 44)} Emergency day</h3>
+      <div class="eday"><b>Today</b><span>🤒 Fever · nothing done</span><div class="ebig">LOST</div><div class="edrain"><span class="ed">−1000</span> rank pts · <span class="es">every streak broken</span></div></div>
+      <div class="rnote"><span class="streak">🔥 <b class="n2">12</b> day streak</span><span class="sm2"></span></div></div>`);
+    sc.append(L); pop(L);   // one at a time (the Emergency card distracts while Rest day is explained)
+    await caption(sc, "Rest day: *plan a break ahead.*", "top", "small");
+    await sleep(600);
+    const moon = h(`<div class="fly" style="z-index:30">${itemPic(it("rest-day"), 70)}</div>`); sc.appendChild(moon);
+    const sat = L.querySelector('.rd[data-i="5"]'), p0 = { x: 400, y: 640 }, p1 = at(sat);
+    await anim(moon, [{ transform: `translate(${p0.x}px, ${p0.y}px) scale(.6)`, opacity: 0 }, { transform: `translate(${(p0.x + p1.x) / 2}px, ${p1.y - 160}px) scale(1.2)`, opacity: 1, offset: .5 }, { transform: `translate(${p1.x - 35}px, ${p1.y - 35}px) scale(1)`, opacity: 1 }], { duration: 1000, easing: "cubic-bezier(.5,0,.3,1)" }).finished;
+    moon.remove(); sat.classList.add("rest"); sat.querySelector("b").textContent = "🌙"; anim(sat, [{ transform: "scale(1.3)" }, { transform: "none" }], { duration: 450, easing: BACK });
+    L.querySelector(".sm").textContent = "Saturday doesn't count: no win, no loss";
+    await caption(sc, "That day doesn't count. *Streaks stay safe.*", "top", "small");
+    for (const i of [3, 4]) { const d = L.querySelector(`.rd[data-i="${i}"]`); d.classList.add("w"); d.querySelector("b").textContent = "W"; await sleep(350); }
+    await sleep(300); count(L.querySelector(".n"), 12, 14, 400);
+    await sleep(500); const sun = L.querySelector('.rd[data-i="6"]'); sun.classList.add("w"); sun.querySelector("b").textContent = "W"; await sleep(300);
+    count(L.querySelector(".n"), 14, 15, 300); L.querySelector(".sm").textContent = "streak carried right over the rest day";
+    anim(L.querySelector(".streak"), [{ transform: "scale(1.25)" }, { transform: "none" }], { duration: 500, easing: BACK });
+    await sleep(1200);
+    const C1 = await theCatch(L, [
+      ["Book it a day ahead", "It can't save a day you already blew"],
+      ["Only 3 a season", "Spend one, it's gone"],
+      ["You earn nothing that day", "No rank points, no quest progress"],
+    ], "But it's *not free.*", "Book it a *day ahead*, only three a season, and you earn nothing that day.");
+    await sleep(3800); await hold();
+    await Promise.all([L, C1].map((x) => anim(x, [{ opacity: 1 }, { opacity: 0, transform: "translateX(-80px)" }], { duration: 450, fill: "forwards" }).finished)); L.remove(); C1.remove();
+    sc.append(R); anim(R, [{ opacity: 0, transform: "translateX(80px)" }, { opacity: 1, transform: "none" }], { duration: 550, easing: BACK });
+    await caption(sc, "Emergency day: *life hits hard? Save your streaks.*", "top", "small");
+    await sleep(800);
+    const em = h(`<div class="fly" style="z-index:30">${itemPic(it("emergency"), 80)}</div>`); sc.appendChild(em);
+    const ed = R.querySelector(".eday"), q = at(ed);
+    await anim(em, [{ transform: `translate(${q.x}px, ${q.y - 380}px) scale(.5) rotate(-30deg)`, opacity: 0 }, { transform: `translate(${q.x - 40}px, ${q.y - 40}px) scale(1.3) rotate(8deg)`, opacity: 1, offset: .7 }, { transform: `translate(${q.x - 40}px, ${q.y - 40}px) scale(1)`, opacity: 1 }], { duration: 700, easing: "cubic-bezier(.5,0,.5,1.3)" }).finished;
+    shake(R, 10, 320); const f = h(`<div class="flash" style="background:#8fd6ff"></div>`); sc.appendChild(f); anim(f, [{ opacity: .3 }, { opacity: 0 }], { duration: 500 });
+    em.remove(); const stp = h(`<div class="stamp" style="top:-18px;right:-14px;font-size:24px;padding:2px 12px;border-width:4px;background:#1b3fa8">STREAKS SAFE</div>`); R.querySelector(".eday").appendChild(stp);
+    anim(stp, [{ transform: "rotate(-10deg) scale(2.2)", opacity: 0 }, { transform: "rotate(-10deg) scale(1)", opacity: 1 }], { duration: 380, easing: "cubic-bezier(.6,0,.4,1)" });
+    await count(R.querySelector(".ed"), -1000, 0, 800, (x) => (x < 0 ? `−${-x}` : "0")); R.querySelector(".es").textContent = "habit streaks kept";
+    R.querySelector(".ebig").textContent = "HELD"; R.querySelector(".ebig").style.color = "#8fd6ff";
+    R.querySelector(".sm2").textContent = "habit streaks kept";
+    anim(R.querySelector(".streak"), [{ transform: "scale(1.25)" }, { transform: "none" }], { duration: 500, easing: BACK });
+    await caption(sc, "Your misses cost *nothing*, and your habit streaks survive.", "top", "small");
+    await sleep(600);
+    await theCatch(R, [
+      ["The day is still a LOSS", "Even what you did that day pays nothing"],
+      ["The next slip costs more", "It counts as a loss in a row"],
+      ["Rare", "Mostly from mythic drops"],
+    ], "The catch? *It's still a lost day.*", "Even what you did *pays nothing*, the next slip costs more, and they're rare.",
+      () => { const b = R.querySelector(".ebig"); b.textContent = "LOSS"; b.style.color = "var(--bad)"; anim(b, [{ transform: "scale(1.3)" }, { transform: "none" }], { duration: 450, easing: BACK }); });
+    await sleep(4200);
+    await caption(sc, "Safety nets, *not free passes.*", "top", "small");
+    await sleep(2200);
+  } },
+  { name: "locks", dur: 7020, async run(sc) {
+    const g = h(`<div class="items">${DATA.items.map((it) => `<div class="it panel"><span class="ip">${itemPic(it, 98)}</span><div class="n">${it.name}</div><div class="d">${it.line}</div></div>`).join("")}</div>`); sc.appendChild(g);
+    anim(g, [{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }]);
+    await caption(sc, "Powerful, but *limited.*", "top"); await sleep(500);
+    [...g.children].forEach((c, i) => { const l = h(`<span class="lock">🔒 ${DATA.items[i].lock}</span>`); c.appendChild(l); anim(l, [{ opacity: 0, transform: "scale(2) rotate(-10deg)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: i * 110, easing: BACK }); });
+    await sleep(1700); await caption(sc, "You can't buy your way *to the top.*");
+    await sleep(2400);
+  } },
+  { name: "sources", dur: 7560, async run(sc) {
+    const rar = DATA.rarities;
+    const f = h(`<div class="flow">
+      <div class="src panel"><div>${dropIcon(rar[2], 120, { idle: true })}</div><h3>Quests</h3><p>Finish one, a drop falls</p></div>
+      <div class="src panel"><div style="display:flex;gap:10px">${[1, 2, 3].map((n) => `<span class="node${n < 3 ? " on" : ""}" style="position:static;margin:0">${n}</span>`).join("")}</div><h3>Season pass</h3><p>Every tier pays out</p></div>
+      <div class="src panel"><div style="font:400 64px var(--head);color:var(--accent)">🪙 250</div><h3>Shop</h3><p>Spend the coins you earn</p></div></div>`);
+    sc.appendChild(f); [...f.children].forEach((c, i) => pop(c, i * 200));
+    await caption(sc, "Earn them in *quests*, or buy them in the *shop.*");
+    await sleep(4800);
+  } },
+  { name: "quests", dur: 10260, async run(sc) {
+    await caption(sc, "Quests, bosses, events. *Built from your habits.*", "top");
+    await QS_CSS;
+    // The app's real quest cards: strip with "Ends in …", the picture, the bar, XP / RP / item rewards.
+    const look = (t, label) => ({ label, color: hCol(t), svg: hIcon(t) });
+    const it = (id) => DATA.items.find((x) => x.id === id);
+    const Q = [
+      { group: "mega", title: "Win 5 days this week", look: { label: "Mega quest", color: "#ffd23f", svg: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>' }, hoursLeft: 52, target: 5, to: 5, reward: { xp: 300, items: [{ ...it("booster-mid"), n: 1 }] } },
+      { group: "season", title: "Read on every weekday", look: look("Read 20 pages", "Mind"), hoursLeft: 437, target: 5, to: 5, reward: { xp: 200, rp: 40 } },
+      { group: "event", title: "Calm weekend: 4 Mind habits at Full", look: look("Meditation", "Mind"), hoursLeft: 9, urgent: true, target: 4, to: 3, reward: { xp: 150 } },
+    ].map((q) => ({ options: [], status: "active", end: "2027-01-17", progress: { value: 0 }, ...q }));
+    const qs = h(`<div class="qwrap">${Q.map(questCard).join("")}</div>`);
+    sc.appendChild(qs); [...qs.children].forEach((c, i) => anim(c, [{ opacity: 0, transform: "translateX(-80px)" }, { opacity: 1, transform: "none" }], { duration: 600, delay: i * 140, easing: BACK }));
+    const boss = h(`<div class="boss panel"><h3>Weekly boss</h3><p>Win 5 days this week</p><span class="monster">${bossMonster(230)}</span><div class="hp"><i></i></div></div>`);
+    sc.appendChild(boss); pop(boss, 300);
+    await sleep(700);
+    [...qs.children].forEach((c, i) => { const q = Q[i], bar = c.querySelector(".qs-bar i"), txt = c.querySelector(".qs-bar b");
+      anim(bar, [{ width: "0%" }, { width: `${(100 * q.to) / q.target}%` }], { duration: 1400 + i * 250, easing: "cubic-bezier(.3,.6,.2,1)", fill: "forwards" });
+      count(txt, 0, q.to, 1400 + i * 250, (x) => `${x} / ${q.target}`); });
+    const hp = boss.querySelector(".hp i"), mon = boss.querySelector(".monster");
+    for (const left of [78, 55, 30, 0]) { await sleep(620); anim(hp, [{ width: hp.style.width || "100%" }, { width: `${left}%` }], { duration: 380 }); hp.style.width = `${left}%`; shake(mon, 10, 300); const f = h(`<div class="flash"></div>`); boss.appendChild(f); anim(f, [{ opacity: .5 }, { opacity: 0 }], { duration: 260 }); }
+    mon.innerHTML = bossMonster(230, { beaten: true }); anim(mon, [{ transform: "scale(1.15) rotate(-8deg)" }, { transform: "rotate(10deg)" }, { transform: "none" }], { duration: 600, easing: BACK });
+    const st = h(`<div class="stamp" style="left:120px;top:230px;color:var(--accent);border-color:var(--accent)">DEFEATED</div>`); boss.appendChild(st);
+    anim(st, [{ transform: "rotate(-12deg) scale(2)", opacity: 0 }, { transform: "rotate(-12deg) scale(1)", opacity: 1 }], { duration: 400, easing: "cubic-bezier(.6,0,.4,1)" });
+    burst(sc, at(boss).x, at(boss).y, 40);
+    [...qs.children].slice(0, 2).forEach((c) => { c.querySelector(".qs-bar i").style.background = "#2fe3c0"; anim(c, [{ transform: "scale(1)" }, { transform: "scale(1.03)" }, { transform: "scale(1)" }], { duration: 600, easing: BACK }); });
+    await sleep(2000);
+  } },
+  { name: "events", dur: 40000, async run(sc) {
+    const part = () => { const d = h(`<div class="evpart"></div>`); sc.appendChild(d); anim(d, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); return d; };
+    const done = (d) => anim(d, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.96)" }], { duration: 400 }).finished.then(() => d.remove()).catch(() => d.remove());
+    const slam = async (d, title, color, sub) => {
+      const b = h(`<div class="evban" style="--ec:${color}"><b>${title}</b>${sub ? `<small>${sub}</small>` : ""}</div>`); d.appendChild(b);
+      anim(b, [{ transform: "translateX(-50%) scale(2.6)", opacity: 0 }, { transform: "translateX(-50%) scale(.94)", opacity: 1, offset: .7 }, { transform: "translateX(-50%) scale(1)", opacity: 1 }], { duration: 520, easing: "cubic-bezier(.6,0,.4,1)" });
+      await sleep(400); shake(sc, 12, 320); const f = h(`<div class="flash" style="background:${color}"></div>`); d.appendChild(f); anim(f, [{ opacity: .35 }, { opacity: 0 }], { duration: 500 });
+      await sleep(900);
+      anim(b, [{ top: "300px" }, { top: "60px" }], { duration: 600, easing: EASE }); b.style.top = "60px"; await sleep(500);
+    };
+    await caption(sc, "Every week, *something new.*", "bottom", "small");
+
+    // 1 · DOUBLE XP: each tick pays twice, the pass races
+    await hold(); let d = part(); caption(sc, "Double XP: *the season pass races.*", "bottom", "small"); await slam(d, "DOUBLE XP", "#ffd23f", "this weekend");
+    const pass = h(`<div class="evpass"><div class="bar"><i style="width:12%"></i></div>${[1, 2, 3, 4, 5, 6].map((n, i) => `<span class="node${i === 0 ? " on" : ""}" style="left:${8 + i * 16.8}%">${n}</span>`).join("")}</div>`); d.appendChild(pass);
+    const cards = h(`<div class="evcards">${[["Morning walk", "Body"], ["Read 20 pages", "Mind"], ["Gym", "Body"]].map((x, i) => habitCard(x, [50, 40, 80][i])).join("")}</div>`); d.appendChild(cards);
+    [...cards.children].forEach((c, i) => { c.querySelector(".pts").textContent = `+${[50, 40, 80][i]} XP`; pop(c, i * 100); });
+    let w = 12;
+    for (const [i, c] of [...cards.children].entries()) {
+      await sleep(500); c.classList.add("done"); const pts = c.querySelector(".pts"), v = [50, 40, 80][i];
+      anim(pts, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+      await sleep(250); pts.textContent = `+${v * 2} XP`; pts.style.background = "#ffd23f";
+      anim(pts, [{ transform: "translateY(-50%) scale(1.8)" }, { transform: "translateY(-50%) scale(1)" }], { duration: 400, easing: BACK });
+      flyChip(d, `<span class="pill">×2</span>`, at(pts), at(pass), 700);
+      await sleep(550); w += 26; anim(pass.querySelector(".bar i"), [{ width: `${w - 26}%` }, { width: `${w}%` }], { duration: 450, easing: BACK }); pass.querySelector(".bar i").style.width = `${w}%`;
+      pass.querySelectorAll(".node").forEach((n, k) => { if (8 + k * 16.8 <= w && !n.classList.contains("on")) { n.classList.add("on"); anim(n, [{ transform: "scale(1.6)" }, { transform: "none" }], { duration: 400, easing: BACK }); burst(d, at(n).x, at(n).y, 14, ["#ffd23f", "#fff"]); } });
+    }
+    await sleep(1500); done(d); await sleep(300);
+
+    // 2 · BOSS RUSH: boom, boom, boom
+    d = part(); caption(sc, "Boss rush: *more bosses, more loot.*", "bottom", "small"); await slam(d, "BOSS RUSH", "#ff5a6e", "three bosses, one week");
+    const row = h(`<div class="evbosses">${[0, 1, 2].map(() => `<div class="evb panel" style="opacity:0"><span class="mon">${bossMonster(170)}</span><div class="hp"><i></i></div></div>`).join("")}</div>`); d.appendChild(row);
+    for (const c of row.children) { anim(c, [{ transform: "translateY(-260px) scale(.6)", opacity: 0 }, { transform: "translateY(0) scale(1.05)", opacity: 1, offset: .75 }, { transform: "none", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.5,0,.5,1.4)" }); c.style.opacity = "1"; await sleep(330); shake(sc, 14, 300); await sleep(160); }   // each boss hidden until it slams in
+    for (const c of row.children) {
+      const hp = c.querySelector(".hp i"), mon = c.querySelector(".mon");
+      for (const left of [55, 15, 0]) { anim(hp, [{ width: hp.style.width || "100%" }, { width: `${left}%` }], { duration: 220 }); hp.style.width = `${left}%`; shake(mon, 8, 200); await sleep(230); }
+      mon.innerHTML = bossMonster(170, { beaten: true }); anim(mon, [{ transform: "scale(1.2) rotate(-10deg)" }, { transform: "none" }], { duration: 380, easing: BACK });
+      const loot = h(`<div class="evloot">${dropIcon(DATA.rarities[Math.min(4, 2 + [...row.children].indexOf(c))], 70, { idle: false })}</div>`); c.appendChild(loot);
+      anim(loot, [{ transform: "translate(-50%, 0) scale(.2)", opacity: 0 }, { transform: "translate(-50%, -40px) scale(1.15)", opacity: 1, offset: .6 }, { transform: "translate(-50%, -20px) scale(1)", opacity: 1 }], { duration: 600, easing: BACK });
+      burst(d, at(c).x, at(c).y, 22); await sleep(300);
+    }
+    await sleep(1600); done(d); await sleep(300);
+
+    // 3 · CALM WEEKEND: one discipline pays double
+    d = part(); caption(sc, "Theme weekends: *one part of life pays double.*", "bottom", "small"); await slam(d, "CALM WEEKEND", "#b69cff", "Mind habits pay double");
+    const mc = h(`<div class="evcards">${[["Meditation", "Mind"], ["Read 20 pages", "Mind"], ["Journal", "Mind"]].map((x, i) => habitCard(x, [3, 4, 2][i])).join("")}</div>`); d.appendChild(mc);
+    [...mc.children].forEach((c, i) => { pop(c, i * 100); c.style.boxShadow = "0 7px 0 #0d1f5c, 0 0 0 4px #b69cff"; });
+    const meter = h(`<div class="evmeter"><span>Rank points</span><div class="bar"><i style="width:20%;background:linear-gradient(90deg,#b69cff,#ffd23f)"></i></div><b class="n">+0</b></div>`); d.appendChild(meter); pop(meter);
+    let tot = 0;
+    for (const [i, c] of [...mc.children].entries()) {
+      await sleep(450); c.classList.add("done"); const pts = c.querySelector(".pts"), v = [3, 4, 2][i] * 2;
+      pts.textContent = `+${v} ×2`; pts.style.background = "#b69cff"; anim(pts, [{ opacity: 0, transform: "translateY(-50%) scale(.5)" }, { opacity: 1, transform: "translateY(-50%) scale(1.3)" }, { opacity: 1, transform: "translateY(-50%) scale(1)" }], { duration: 450, easing: BACK });
+      flyChip(d, `<span class="pill" style="background:#b69cff">+${v}</span>`, at(pts), at(meter), 700); await sleep(600);
+      count(meter.querySelector(".n"), tot, tot + v * 10, 400, (x) => `+${x}`); tot += v * 10; anim(meter.querySelector(".bar i"), [{ width: `${20 + i * 25}%` }, { width: `${45 + i * 25}%` }], { duration: 450, easing: BACK });
+    }
+    await sleep(1600); done(d); await sleep(300);
+
+    // 4 · TASTER: try a locked habit early
+    d = part(); caption(sc, "Tasters: *a preview of what's next.*", "bottom", "small"); await slam(d, "TASTER", "#2fe3c0", "try a locked habit today");
+    const tc = h(`<div class="evtaster panel"><span class="ic" style="background:${hCol("Cold shower")}">${S(hIcon("Cold shower"), 52, "#10162e", 2)}</span><div><b>Cold shower</b><small>Level 2 · normally locked</small></div><span class="evlock">🔒</span></div>`); d.appendChild(tc);
+    anim(tc, [{ opacity: 0, transform: "translateX(-50%) scale(.8)", filter: "grayscale(1)" }, { opacity: 1, transform: "translateX(-50%)", filter: "grayscale(1)" }], { duration: 500, easing: BACK });
+    await sleep(1100);
+    const lock = tc.querySelector(".evlock"); for (let k = 0; k < 3; k++) { shake(lock, 6, 180); await sleep(220); }
+    anim(lock, [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(2.4) rotate(25deg)", opacity: 0 }], { duration: 450 }).finished.then(() => lock.remove());
+    anim(tc, [{ filter: "grayscale(1)" }, { filter: "grayscale(0)" }], { duration: 500 }); tc.style.filter = "none"; burst(d, at(tc).x, at(tc).y, 34);
+    tc.querySelector("small").textContent = "unlocked for today · try it, earn XP"; const px = h(`<span class="pill" style="font-size:22px">+150 XP</span>`); tc.appendChild(px); pop(px);
+    await sleep(2200); done(d); await sleep(300);
+
+    // 5 · and more
+    d = part();
+    const LINES = { "early-bird-week": ["Early bird week", "#ffb347", "🌅"], "focus-week": ["Focus week", "#2fe3c0", "🎯"], "active-weekend": ["Active weekend", "#8dea7a", "🏃"], "double-learning-weekend": ["Double Learning", "#7fb2ff", "📚"], "home-weekend": ["Home weekend", "#d6b27a", "🏠"] };
+    const more = h(`<div class="evgrid" style="top:250px">${DATA.events.filter((e) => LINES[e.id]).map((e) => { const [t, c, i] = LINES[e.id]; return `<div class="evc panel" style="--ec:${c};opacity:0"><span class="evi">${i}</span><div><b>${t}</b></div></div>`; }).join("")}</div>`); d.appendChild(more);
+    await caption(sc, "...and *a new one every week.*", "bottom", "small");
+    for (const c of more.children) { anim(c, [{ opacity: 0, transform: "scale(1.6)" }, { opacity: 1, transform: "none" }], { duration: 300, easing: "cubic-bezier(.6,0,.4,1)" }); await sleep(180); }
+    await sleep(1800);
+  } },
+  { name: "drop", dur: 16000, async run(sc) {
+    sc.classList.add("dark");
+    const R = DATA.rarities, it = (id) => DATA.items.find((x) => x.id === id);
+    const REW = [["🪙", "+60 coins"], [itemPic(it("shield"), 64), "Shield +10%"], [itemPic(it("booster"), 64), "Booster"], [itemPic(it("rest-day"), 64), "Rest day"], [itemPic(it("emergency"), 64), "Emergency day"]];
+    const row = h(`<div class="drops">${R.map((r) => `<div class="dslot"><div class="dpod">${dropIcon(r, 150, { idle: true })}</div><b style="color:${r.color}">${r.name}</b></div>`).join("")}</div>`); sc.appendChild(row);
+    [...row.children].forEach((c, i) => anim(c, [{ opacity: 0, transform: "translateY(-120px) scale(.5)" }, { opacity: 1, transform: "translateY(0) scale(1.08)", offset: .75 }, { opacity: 1, transform: "none" }], { duration: 600, delay: i * 120, easing: "cubic-bezier(.5,0,.5,1.4)" }));
+    await caption(sc, "Earn drops from *quests, bosses and the season pass.*");
+    await sleep(1600);
+    await caption(sc, "Open them *whenever you like.*");   // no "open all" rule: they open one after another, any time
+    for (const [i, c] of [...row.children].entries()) { const pod = c.querySelector(".dpod"), [pic, name] = REW[i];
+      shake(pod, 10, 260); await sleep(280);
+      pod.innerHTML = `<div class="dloot" style="--rc:${R[i].color}">${pic.startsWith("<") ? pic : `<span style="font-size:54px">${pic}</span>`}</div>`;
+      c.querySelector("b").textContent = name; c.querySelector("b").style.color = "#fff";
+      anim(pod, [{ transform: "scale(.2) rotate(-20deg)", opacity: 0 }, { transform: "scale(1.15) rotate(4deg)", opacity: 1, offset: .7 }, { transform: "none", opacity: 1 }], { duration: 600, easing: "cubic-bezier(.3,1.4,.5,1)" });
+      burst(sc, at(c).x, at(c).y - 30, 16, [R[i].color, "#fff"]); await sleep(420); }
+    await caption(sc, "*Use it.*");
+    await sleep(1800);
+    const bag = h(`<div class="bagbox panel"><span>🎒</span><b>Bag</b><i class="bn">0</i></div>`); sc.appendChild(bag); pop(bag);
+    await sleep(500);
+    for (const [i, c] of [...row.children].entries()) { const lo = c.querySelector(".dloot"); flyChip(sc, lo.outerHTML, at(lo), at(bag), 800); anim(lo, [{ opacity: 1 }, { opacity: .2 }], { duration: 300, fill: "both" }); await sleep(260); const n = bag.querySelector(".bn"); n.textContent = String(i + 1); anim(bag, [{ transform: "translateX(-50%) scale(1.12)" }, { transform: "translateX(-50%)" }], { duration: 250, easing: BACK }); }
+    await sleep(900);
+    await caption(sc, "Straight into your Bag, *ready for a bad day.*");
+    await sleep(1600);
+  } },
+  { name: "overview", dur: 21000, async run(sc) {
+    // One place for everything — after items, events and drops are known: What's at stake today, a boosted habit during
+    // a theme weekend with its breakdown, and history (one box: what happened).
+    const td = h(`<div class="tdy panel"><h4>What's at stake today</h4><div class="row">
+      <div class="tdc"><span class="ti">🔥</span><div><b>Rescue win</b>Win today after 2 losses: RP ×1.25</div></div>
+      <div class="tdc"><span class="ti">🏋️</span><div><b>Body weekend</b>Body habits pay ×2 today</div></div>
+      <div class="tdc bad"><span class="ti">↘</span><div><b>Lose again?</b>Losses in a row cost more</div></div></div></div>`); sc.appendChild(td);
+    pop(td); [...td.querySelectorAll(".tdc")].forEach((c, i) => pop(c, 250 + i * 200));
+    await caption(sc, "What's at stake today: *every boost and risk, at a glance.*", "bottom", "small");
+    await sleep(1800);
+    const g = h(`<div class="grid6" style="top:330px">${tileCard(["Gym", "Body · 45 min"], 60, 26)}${tileCard(["Read 20 pages", "Mind · 20 pages"], 15, 40)}${tileCard(["Meditation", "Mind · 15 min"], 10, 14)}</div>`); sc.appendChild(g);
+    const [gym, read, med] = g.children; [...g.children].forEach((c, i) => pop(c, i * 100));
+    gym.insertAdjacentHTML("beforeend", `<span class="band">⚡ BOOSTED ×1.5</span><span class="band ev"><span class="tg">E</span>BODY WEEKEND ×2</span>`);
+    read.insertAdjacentHTML("beforeend", `<span class="band" style="background:var(--bad);color:#2b0610">MISSED AGAIN ×2</span>`);
+    med.classList.add("done"); setStake(med, `<b class="pl">+10</b>`);
+    await sleep(900);
+    await click(gym.querySelector(".chk")); gym.classList.add("done"); setStake(gym, `<b class="pl">+60</b>`);
+    anim(gym.querySelector(".chk"), [{ transform: "scale(.6)" }, { transform: "scale(1.15)" }, { transform: "none" }], { duration: 420, easing: BACK });
+    await sleep(500);
+    await rightClick(sc, gym);
+    const p = whyPop(sc, "Gym", [whyBox("", "What it made", [["Done at Full", "+20"], ["⚡ Booster ×1.5", "+10"], [`<span class="tg">E</span>Body weekend ×2`, "+30"], ["Total", "+60", "tot"]])], at(gym).x - 120, 500);
+    hideCursor();
+    await caption(sc, "Booster, event, anything. *Every line explained.*", "bottom", "small");
+    await hold(); await sleep(600);   // the breakdown stays until its line is said
+    await hold(); const out = [td, g, p, ...sc.querySelectorAll(".cap")]; out.forEach((e) => anim(e, [{ opacity: 1 }, { opacity: 0 }], { duration: 400 }));
+    await sleep(450); out.forEach((e) => e.remove());
+    const hs = h(`<div class="hist panel" style="top:170px;left:200px"><h4>History</h4>
+      <div class="hrow"><span><span class="r w">WIN</span>Sat 12</span><b style="color:var(--good)">+84</b></div>
+      <div class="hrow"><span><span class="r l">LOSS</span>Fri 11</span><b style="color:var(--bad)">−61</b></div>
+      <div class="hrow"><span><span class="r l">LOSS</span>Thu 10</span><b style="color:var(--bad)">−38</b></div>
+      <div class="hrow"><span><span class="r w">WIN</span>Wed 9</span><b style="color:var(--good)">+72</b></div></div>`); sc.appendChild(hs);
+    pop(hs); [...hs.querySelectorAll(".hrow")].forEach((c, i) => pop(c, 150 + i * 120));
+    await caption(sc, "Every past day, *on record.*", "bottom", "small");
+    await sleep(1100);
+    const fri = hs.querySelectorAll(".hrow")[1]; await click(fri);
+    anim(fri, [{ boxShadow: "0 0 0 0 rgba(255,255,255,0)" }, { boxShadow: "0 0 0 4px rgba(255,255,255,.7)" }], { duration: 300 });
+    whyPop(sc, "Fri 11 · what happened", [whyBox("past", "Read 20 pages", [["Missed", "−20"], ["Missed again ×2", "−20"]]), whyBox("past", "This day", [["Losses in a row", "−21"], ["Day total", "−61", "tot"]])], 840, 170);
+    hideCursor();
+    await sleep(1400);
+    await caption(sc, "One place. *The whole picture.*");
+    await sleep(1600);
+  } },
+  { name: "focus-dash", dur: 31050, async run(sc) {
+    await caption(sc, "Stay focused. *Distractions don't stand a chance.*", "top", "small");
+    const cat = (c) => `<span class="fcat"><span class="fic" style="background:${c.ui?.color || "#7d8cc4"}">${S(c.ui?.svg || "", 28, "#10162e", 2.4)}</span>${c.name}</span>`;
+    const site = (d, extra = "") => `<span class="fcat"><img src="/api/focus/icon/${d}" alt="">${d}${extra}</span>`;
+    const dash = h(`<div class="fdash panel">
+      <div class="frow"><span class="fchip"><i class="dot"></i>Clean day</span><span class="fchip">💸 Watch anything blocked: <b>−60 rank pts</b> / 30 min</span></div>
+      <h3>Time today</h3><div class="ftw"><div class="ftc run" id="fr"><img src="/api/focus/icon/reddit.com" alt=""><div class="ftt"><div class="fth"><b>Reddit</b><span><b class="ft">10:00</b> free</span></div><span class="ftb"><i style="width:100%"></i></span></div></div>
+        <div class="ftc" id="fn" style="opacity:0"><img src="/api/focus/icon/netflix.com" alt=""><div class="ftt"><div class="fth"><b>netflix.com</b><em>● PAID</em><span><b>30</b> / 30 min</span></div><span class="ftb"><i style="width:100%;background:#ffd23f"></i></span></div></div></div>
+      <h3>Blocked</h3><div class="fcats" id="fb">${DATA.focusCats.map(cat).join("")}</div>
+      <h3>Exceptions</h3><div class="fcats" id="fe"></div></div>`);
+    sc.appendChild(dash); anim(dash, [{ opacity: 0, transform: "translateY(40px)" }, { opacity: 1, transform: "none" }], { duration: 650, easing: BACK });
+    [...dash.querySelectorAll("#fb .fcat")].forEach((c, i) => pop(c, 300 + i * 90));
+    await sleep(2200);
+    await caption(sc, "Whole categories, *blocked everywhere.*", "top", "small");
+    const ft = dash.querySelector(".ft"), fb = dash.querySelector("#fr .ftb i");
+    (async () => { for (let sec = 600; sec >= 520; sec -= 2) { await sleep(150).catch(() => {}); ft.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; fb.style.width = `${(sec / 600) * 100}%`; } })();
+    await sleep(3400);
+    await caption(sc, "Some sites get *free minutes* a day.", "top", "small");
+    anim(dash.querySelector("#fr"), [{ boxShadow: "inset 0 0 0 3px #ffd23f, 0 0 0 0 rgba(255,210,31,0)" }, { boxShadow: "inset 0 0 0 3px #ffd23f, 0 0 0 12px rgba(255,210,31,.35)" }, { boxShadow: "inset 0 0 0 3px #ffd23f, 0 0 0 0 rgba(255,210,31,0)" }], { duration: 900, iterations: 2 });
+    await sleep(3200);
+    await caption(sc, "Everything else? *Spend rank points* for 30 minutes.", "top", "small");
+    const fn = dash.querySelector("#fn"); anim(fn, [{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }], { duration: 500, easing: BACK }); fn.style.opacity = "1";
+    const ch = dash.querySelector(".fchip"); ch.innerHTML = '<i class="dot" style="background:#ff5a6e"></i>Clean day lost'; anim(ch, [{ transform: "scale(1.2)" }, { transform: "none" }], { duration: 400, easing: BACK });
+    await sleep(3400);
+    await caption(sc, "Block more by typing it *your way.*", "top", "small");
+    const b1 = h(site("amazon.in", "<small>2 h left</small>")); dash.querySelector("#fb").appendChild(b1); anim(b1, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "none" }], { duration: 500, easing: BACK });
+    await sleep(3000);
+    await caption(sc, "Real tools you need daily? *Ask, the local AI decides.*", "top", "small");
+    const e1 = h(site("linkedin.com", '<b class="fx">×</b>')); dash.querySelector("#fe").appendChild(e1); anim(e1, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "none" }], { duration: 500, easing: BACK });
+    await sleep(4000);
+  } },
+  { name: "focus", dur: 19575, async run(sc) {
+    await caption(sc, "Distractions? *Blocked everywhere.*", "top", "small");
+    const b = h(`<div class="browser"><div class="chrome"><span class="dots"><i></i><i></i><i></i></span><div class="url"><span class="u"></span></div></div><div class="page"></div></div>`); sc.appendChild(b);
+    anim(b, [{ opacity: 0, transform: "translateY(60px) scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 700, easing: BACK });
+    await sleep(500); await typeIn(b.querySelector(".u"), "netflix.com", 60); await sleep(250);
+    const page = b.querySelector(".page");
+    const card = h(`<div class="blockcard panel"><div class="ey">FOCUS</div><h2>netflix.com</h2><p>Streaming is blocked.</p><span class="btn y">Close tab, stay focused</span><span class="btn pay">Pay &amp; watch · 30 min · −60 rank pts</span><span class="btn">Ask for an exception</span></div>`);
+    page.appendChild(card); anim(card, [{ opacity: 0, transform: "translate(-50%,-46%) scale(.9)" }, { opacity: 1, transform: "translate(-50%,-50%)" }], { duration: 600, easing: BACK });
+    await sleep(900); await caption(sc, "Need it? *Spend rank points.*", "top", "small");
+    await click(card.querySelector(".pay")); await sleep(200);
+    const nf = h(`<div class="netflix"><img src="/api/focus/icon/netflix.com" alt=""></div>`); page.appendChild(nf);
+    anim(nf, [{ opacity: 0 }, { opacity: 1 }], { duration: 500 }); hideCursor();
+    const tm = h(`<div class="timer">Pay &amp; watch · <span>30:00</span></div>`); page.appendChild(tm); pop(tm, 200);
+    const tsp = tm.querySelector("span"); (async () => { for (let s = 1800; s > 1790; s--) { await sleep(300).catch(() => {}); tsp.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; } })();
+    await sleep(1800);
+    await caption(sc, "Or prove it's useful. *The local AI decides.*", "top", "small");
+    const ex = h(`<div class="side panel" style="left:60px;top:250px"><h3 style="display:flex;align-items:center;gap:10px"><img src="/api/focus/icon/linkedin.com" alt="" style="width:34px;height:34px;border-radius:8px;background:#fff">linkedin.com · exception?</h3><div class="typed"></div><div class="verdict" style="opacity:0">✓ Approved: a real daily tool</div></div>`); sc.appendChild(ex);
+    anim(ex, [{ opacity: 0, transform: "translateX(-80px)" }, { opacity: 1, transform: "none" }], { duration: 600, easing: BACK });
+    await typeIn(ex.querySelector(".typed"), "I use it for my work every day", 38);
+    await sleep(400); anim(ex.querySelector(".verdict"), [{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: BACK });
+    await sleep(1300);
+    await caption(sc, "Just type it in your own words. *The local AI gets it.*", "top", "small");
+    const bl = h(`<div class="side panel" style="right:60px;top:430px"><h3>Block a website</h3><div class="typed"></div><div class="row" style="margin-top:14px;display:flex;gap:10px;min-height:52px"></div></div>`); sc.appendChild(bl);
+    anim(bl, [{ opacity: 0, transform: "translateX(80px)" }, { opacity: 1, transform: "none" }], { duration: 600, easing: BACK });
+    await typeIn(bl.querySelector(".typed"), "block insta for 2 hours", 45); await sleep(400);
+    const ai = h(`<div class="airead"><span class="aib">🤖 Local AI</span> understood: <b>instagram.com</b> · <b>for 2 hours</b></div>`); bl.insertBefore(ai, bl.querySelector(".row"));
+    anim(ai, [{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "none" }], { duration: 400, easing: BACK }); await sleep(1500);
+    const chip = h(`<span class="chip"><img src="/api/focus/icon/instagram.com" alt="">instagram.com <small>2 h left</small></span>`); bl.querySelector(".row").appendChild(chip);
+    anim(chip, [{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: BACK });
+    await sleep(2200);
+  } },
+  { name: "climb", dur: 27000, async run(sc) {
+    // one rank value per week: tier × 3 + division (Bronze I = 0 … Masters III = 20, Pro = 21); seasons reset you down
+    const V = [1, 2, 3, 5, 6, 7, 6, 5, 7, 9, 10, 12, 8, 10, 12, 13, 15, 14, 16, 17, 12, 14, 16, 15, 18, 19, 18, 20];
+    const DROPS = { 6: ["Slacked off", "#ffb3bd"], 12: ["Season reset", "#ff9aa8"], 17: ["Slacked off", "#ffb3bd"], 20: ["Season reset", "#ff9aa8"] };
+    const SEASONS = [12, 20];
+    const W = 1160, H = 600, X0 = 300, Y0 = 160, x = (i) => X0 + (i * W) / (V.length - 1), y = (v) => Y0 + H - (v / 21) * H;
+    const bands = DATA.tiers.map((t, k) => `<rect x="${X0}" y="${y(Math.min(21, (k + 1) * 3))}" width="${W}" height="${(3 / 21) * H}" fill="${k % 2 ? "rgba(255,255,255,.04)" : "rgba(255,255,255,.0)"}"/><g transform="translate(${X0 - 92} ${y(k * 3 + 1.5) - 26})">${emblem(t, "", 52)}</g><text x="${X0 - 104}" y="${y(k * 3 + 1.5) + 8}" text-anchor="end" font-family="Russo One" font-size="20" fill="#cfe0ff">${t}</text>`).join("");
+    const seasonLines = SEASONS.map((i) => `<line x1="${x(i) - W / (V.length - 1) / 2}" x2="${x(i) - W / (V.length - 1) / 2}" y1="${Y0}" y2="${Y0 + H}" stroke="#ff9aa8" stroke-width="3" stroke-dasharray="10 10"/><text x="${x(i) - W / (V.length - 1) / 2 + 10}" y="${Y0 + 28}" font-family="Exo 2" font-weight="800" font-size="18" fill="#ff9aa8">NEW SEASON</text>`).join("");
+    const d = V.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+    const svgEl = h(`<svg style="position:absolute;left:0;top:0" width="1600" height="900" viewBox="0 0 1600 900">${bands}${seasonLines}
+      <path d="${d}" fill="none" stroke="#10162e" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" class="ln2"/><path d="${d}" fill="none" stroke="#ffd23f" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" class="ln"/></svg>`);
+    sc.appendChild(svgEl); anim(svgEl, [{ opacity: 0 }, { opacity: 1 }], { duration: 500 });
+    const head = h(`<div style="position:absolute;left:0;top:0;width:110px;height:110px;margin:-55px 0 0 -55px;z-index:5"></div>`), tag = h(`<div class="pill" style="position:absolute;left:0;top:0;z-index:6;white-space:nowrap"></div>`); sc.append(head, tag);
+    const ln = svgEl.querySelector(".ln"), ln2 = svgEl.querySelector(".ln2"), L = ln.getTotalLength();
+    [ln, ln2].forEach((p) => { p.style.strokeDasharray = L; p.style.strokeDashoffset = L; });
+    await caption(sc, "Climb...", "top", "small");
+    const NOTES = { 6: "Slack off, *and you slide.*", 12: "New season? *It resets you down.*", 18: "Slip again, *lose it again.*", 25: "Every rank has to be *held. Every day.*" };   // defined after "Climb..." so the voice script lists them in playing order
+    const T = 17000, t0 = vt; let lastTier = "", noted = new Set();
+    while (vt - t0 < T) {
+      const f = Math.min(1, (vt - t0) / T), len = L * f, p = ln.getPointAtLength(len);
+      ln.style.strokeDashoffset = ln2.style.strokeDashoffset = String(L - len);
+      const i = Math.round(f * (V.length - 1)), v = V[i], tier = DATA.tiers[Math.min(7, Math.floor(v / 3))], div = v >= 21 ? "" : ["I", "II", "III"][v % 3];
+      head.style.transform = `translate(${p.x}px, ${p.y}px)`; tag.style.transform = `translate(${p.x > 1250 ? p.x - 190 : p.x + 50}px, ${p.y - 70}px)`; tag.textContent = `${tier} ${div}`;
+      if (tier + div !== lastTier) { head.innerHTML = emblem(tier, div, 110); lastTier = tier + div; anim(head.firstElementChild, [{ transform: "scale(1.35)" }, { transform: "none" }], { duration: 300, easing: BACK, fill: "none" }); }
+      if (DROPS[i] && !noted.has("d" + i)) { noted.add("d" + i); const [txt, col] = DROPS[i];
+        const c = h(`<div class="drop-note" style="left:${x(i)}px;top:${y(V[i]) + 22}px;--c:${col}"><span>▼</span>${txt}</div>`); sc.appendChild(c);
+        anim(c, [{ opacity: 0, transform: "translate(-50%, -20px) scale(.7)" }, { opacity: 1, transform: "translate(-50%, 0) scale(1)" }], { duration: 450, easing: BACK }); }
+      if (NOTES[i] && !noted.has(i)) { noted.add(i); await caption(sc, NOTES[i], "top", "small"); if (i === 12 || i === 20) { shake(sc, 12, 380); const fl = h(`<div class="flash" style="background:#ff2040"></div>`); sc.appendChild(fl); anim(fl, [{ opacity: .28 }, { opacity: 0 }], { duration: 500 }); } }
+      await sleep(16);
+    }
+    await sleep(1600);
+  } },
+  { name: "pro", dur: 6210, async run(sc) {
+    sc.classList.add("dark");
+    const r = h(`<div class="rays"></div>`); sc.appendChild(r); anim(r, [{ transform: "rotate(0) scale(.4)", opacity: 0 }, { transform: "rotate(40deg) scale(1)", opacity: 1 }], { duration: 2600, easing: "ease-out" });
+    const e = h(`<div class="bigem">${emblem("Pro", "", 360)}</div>`); sc.appendChild(e);
+    anim(e, [{ transform: "translate(-50%,-50%) scale(3)", opacity: 0, filter: "blur(12px)" }, { transform: "translate(-50%,-50%) scale(.94)", opacity: 1, filter: "blur(0)", offset: .7 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1 }], { duration: 650, easing: "cubic-bezier(.6,0,.4,1)" });
+    await sleep(520); shake(sc, 18, 420); burst(sc, 800, 414, 90, ["#ffe066", "#ff4fd8", "#fff", "#ffd23f"]);
+    const l = h(`<div class="tierlbl" style="color:var(--accent)">PRO</div>`); sc.appendChild(l); pop(l, 100);
+    await caption(sc, "Earned. *Never given.*");
+    await sleep(3000);
+  } },
+  { name: "profile", dur: 13230, async run(sc) {
+    await caption(sc, "Every discipline levels up. *Every win is on record.*", "top", "small");
+    const pts = [8, 14, 22, 18, 30, 41, 37, 49, 58, 52, 66, 74, 69, 82, 88];
+    const W = 660, H = 300, path = pts.map((v, i) => `${i ? "L" : "M"}${(i * W) / (pts.length - 1)} ${H - (v / 100) * H}`).join(" ");
+    const ch = h(`<div class="chart panel"><h3>Rank, all seasons</h3><svg viewBox="-10 -10 ${W + 20} ${H + 30}" width="${W}" height="${H + 20}">
+      ${[0, 1, 2, 3].map((k) => `<line x1="0" x2="${W}" y1="${(k * H) / 3}" y2="${(k * H) / 3}" stroke="rgba(255,255,255,.12)" stroke-width="2"/>`).join("")}
+      <path d="${path} L${W} ${H} L0 ${H} Z" fill="rgba(255,210,31,.18)" class="area"/><path d="${path}" fill="none" stroke="#ffd23f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="ln"/></svg></div>`);
+    const D = [["Body", 4, 72], ["Mind", 3, 55], ["Home", 3, 48], ["Learning", 5, 86], ["Focus", 4, 64]];
+    const pw = h(`<div class="pw panel"><h3>Discipline Power</h3>${D.map(([n, lv, p]) => `<div class="prow"><span class="bd">${powerBadge(1, { colors: DATA.power.badges[0] }, 56)}</span><span class="nm">${n}</span><div class="bar"><i style="width:0"></i></div><span class="lv">${DATA.power.levels[0].name}</span></div>`).join("")}</div>`);
+    const md = h(`<div class="medals panel"><h3 style="margin:0">Achievements</h3>${["common", "rare", "epic", "legendary", "ascended"].map((r, i) => `<div class="m">${medal(r, ["ranked", "focus", "learning", "focus", "ranked"][i], 92)}<span>${r}</span></div>`).join("")}</div>`);
+    sc.append(ch, pw, md); pop(ch); pop(pw, 120); pop(md, 240);
+    const ln = ch.querySelector(".ln"), len = ln.getTotalLength(); ln.style.strokeDasharray = len;
+    anim(ln, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 2400, easing: "cubic-bezier(.4,0,.2,1)" });
+    anim(ch.querySelector(".area"), [{ opacity: 0 }, { opacity: 1 }], { duration: 1400, delay: 1200 });
+    [...md.querySelectorAll(".m")].forEach((m, i) => anim(m, [{ opacity: 0, transform: "rotateY(90deg) scale(.6)" }, { opacity: 1, transform: "none" }], { duration: 600, delay: 900 + i * 260, easing: BACK }));
+    await sleep(500);
+    const rows = [...pw.querySelectorAll(".prow")];
+    rows.forEach((r, i) => anim(r.querySelector(".bar i"), [{ width: "0%" }, { width: `${D[i][2]}%` }], { duration: 2200, delay: i * 120 }));
+    for (let lv = 2; lv <= 5; lv++) { await sleep(520); rows.forEach((r, i) => { if (D[i][1] >= lv) { r.querySelector(".bd").innerHTML = powerBadge(lv, { colors: DATA.power.badges[lv - 1] }, 56); r.querySelector(".lv").textContent = DATA.power.levels[lv - 1].name; anim(r.querySelector(".bd"), [{ transform: "scale(1.4)" }, { transform: "none" }], { duration: 380, easing: BACK }); } }); }
+    await sleep(3500);
+  } },
+  { name: "integrations", dur: 17000, async run(sc) {
+    await caption(sc, "Already track things elsewhere? *Plug them in.*", "top", "small");
+    const C = { x: 800, y: 470 };
+    const SRC = [["🤖", "AI assistant", "minutes learned", 360, 240], ["⌚", "Smartwatch", "sleep, heart rate", 340, 640], ["🏃", "Fitness tracker", "workouts, steps", 1260, 240], ["📚", "Reading app", "pages read", 1260, 640], ["🔌", "Any app with an API", "your own data", 800, 790]];
+    const svg = h(`<svg style="position:absolute;left:0;top:0" width="1600" height="900">${SRC.map(([, , , x, y]) => `<line x1="${x}" y1="${y}" x2="${C.x}" y2="${C.y}" stroke="rgba(255,255,255,.25)" stroke-width="5" stroke-dasharray="14 12"/>`).join("")}</svg>`); sc.appendChild(svg);
+    const hub = h(`<div class="hub panel"><img src="/favicon.svg" alt=""><b>Kaizen</b><small>counts it for you</small></div>`); sc.appendChild(hub);
+    anim(hub, [{ opacity: 0, transform: "translate(-50%,-50%) scale(.6)" }, { opacity: 1, transform: "translate(-50%,-50%)" }], { duration: 600, easing: BACK });
+    const nodes = SRC.map(([e, t, d, x, y]) => { const n = h(`<div class="src2 panel" style="left:${x}px;top:${y}px"><span>${e}</span><div><b>${t}</b><small>${d}</small></div></div>`); sc.appendChild(n); return n; });
+    nodes.forEach((n, i) => anim(n, [{ opacity: 0, transform: "translate(-50%,-50%) scale(.6)" }, { opacity: 1, transform: "translate(-50%,-50%)" }], { duration: 500, delay: 300 + i * 160, easing: BACK }));
+    await sleep(1500);
+    const pulse = (i) => { const [, , , x, y] = SRC[i]; const d = h(`<div class="datadot"></div>`); sc.appendChild(d);
+      anim(d, [{ transform: `translate(${x}px, ${y}px) scale(1)`, opacity: 0 }, { opacity: 1, offset: .15 }, { transform: `translate(${C.x}px, ${C.y}px) scale(.6)`, opacity: 1 }], { duration: 900, easing: "cubic-bezier(.5,0,.5,1)" }).finished.then(() => { d.remove(); anim(hub, [{ boxShadow: "0 7px 0 #0d1f5c, 0 0 0 0 rgba(255,210,31,.0)" }, { boxShadow: "0 7px 0 #0d1f5c, 0 0 0 14px rgba(255,210,31,.45)" }, { boxShadow: "0 7px 0 #0d1f5c, 0 0 0 0 rgba(255,210,31,0)" }], { duration: 600 }); }).catch(() => {}); };
+    await caption(sc, "Data flows in. *Your habits tick themselves.*", "top", "small");
+    for (let r = 0; r < 3; r++) for (let i = 0; i < SRC.length; i++) { pulse(i); await sleep(260); }
+    await sleep(800);
+    await caption(sc, "If an app can share its data, *Kaizen can count it.*", "top", "small");
+    const last = nodes[4]; anim(last, [{ transform: "translate(-50%,-50%) scale(1)" }, { transform: "translate(-50%,-50%) scale(1.12)" }, { transform: "translate(-50%,-50%) scale(1)" }], { duration: 700, iterations: 2 });
+    await sleep(2600);
+  } },
+  { name: "mentions", dur: 12150, async run(sc) {
+    await caption(sc, "Built like *a real product*, under the hood.", "top", "small");
+    const T = [
+      ["Private local AI", "Runs on your Mac. Nothing leaves it.", icon24('<rect x="5" y="5" width="14" height="14" rx="3" fill="#b69cff"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/><circle cx="12" cy="12" r="3" fill="#fff"/>', 84)],
+      ["Focus, system-wide", "Blocks distractions in every browser and app.", icon24('<path d="M12 2.8l7.5 3v5.6c0 5-3.6 8.2-7.5 10-3.9-1.8-7.5-5-7.5-10V5.8z" fill="#2fe3c0"/><path d="M8.5 12.5l2.4 2.4 4.6-5"/>', 84)],
+      ["Backups + one-step restore", "New laptop? Resume exactly where you left.", icon24('<path d="M7 18a4 4 0 0 1-.8-7.9A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9z" fill="#8fd6ff"/><path d="M12 10v6M9.5 13.5 12 16l2.5-2.5"/>', 84)],
+      ["Health dashboard", "Every background task, graphed and watched.", icon24('<rect x="3" y="4" width="18" height="16" rx="3" fill="#ffd23f"/><path d="M6 15l3-4 3 3 4-6 2 3"/>', 84)],
+      ["Your own game balance", "Tune every number: what wins pay, what misses cost, how hard ranks are.", icon24('<path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2.6" fill="#ff8fb1"/><circle cx="10" cy="17" r="2.6" fill="#ff8fb1"/>', 84)],
+    ];
+    const g = h(`<div class="tiles">${T.map(([t, p, ic]) => `<div class="tile panel"><span class="ti">${ic}</span><h3>${t}</h3><p>${p}</p></div>`).join("")}</div>`); sc.appendChild(g);
+    [...g.children].forEach((c, i) => anim(c, [{ opacity: 0, transform: "translateY(70px) scale(.9)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: 300 + i * 260, easing: BACK }));
+    await voice("A private AI on your Mac. A blocker that works everywhere. Backups with one-step restore. A health dashboard. And your own game balance.");
+    for (const c of g.children) { anim(c, [{ transform: "none" }, { transform: "translateY(-12px)" }, { transform: "none" }], { duration: 600 }); await sleep(380); }
+    await sleep(1500);
+  } },
+  { name: "honest", dur: 28000, async run(sc) {
+    // What Kaizen can't do, on ONE page: three panels; each new one takes the spotlight, the earlier ones dim aside.
+    sc.classList.add("dark");
+    const hd = h(`<div class="hn-h">What Kaizen can't do: <em>be honest for you.</em></div>`); sc.appendChild(hd); pop(hd);
+    await caption(sc, "One thing Kaizen can't do: *be honest for you.*", "bottom", "small");
+    const P = [["#ffd21f", "You log it", "some of it, by hand"], ["#b69cff", "You set the rules", "weights, minimums, levels"], ["#2fe3c0", "Checks, not chains", "the blocker"]];
+    const panels = P.map(([c, t, sub], i) => { const el = h(`<div class="hn-p panel" style="left:${80 + i * 490}px;--pc:${c};opacity:0"><h3>${t}</h3><small>${sub}</small></div>`); sc.appendChild(el); return el; });
+    const focus = async (i) => { await hold(); panels.forEach((p, k) => { p.classList.toggle("on", k === i); p.classList.toggle("dim", k < i); });
+      panels[i].style.opacity = ""; anim(panels[i], [{ opacity: 0, transform: "translateY(40px) scale(.9)" }, { opacity: 1, transform: "scale(1.06)" }], { duration: 550, easing: BACK, fill: "none" }); await sleep(450); };
+    const add = (p, html) => { const e = h(html); p.appendChild(e); anim(e, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: BACK }); return e; };
+
+    // 1 · You log it
+    await focus(0); const p1 = panels[0];
+    const row = add(p1, `<div class="hn-row"><span class="ic" style="background:${hCol("Read 20 pages")}">${S(hIcon("Read 20 pages"), 30, "#10162e", 2)}</span>Read 20 pages<span class="ck"></span></div>`);
+    await caption(sc, "You log some of it by hand. *Only you know if you really did it.*", "bottom", "small");
+    await sleep(500); const ck = row.querySelector(".ck"); await click(ck); hideCursor(); ck.classList.add("on"); ck.innerHTML = S('<path d="M5 12.5l4.5 4.5L19 7"/>', 26, "#10162e", 3);
+    await sleep(500); const q = add(p1, `<div class="hn-q"><b>?</b>Did you, really?</div>`);
+    anim(q.querySelector("b"), [{ transform: "rotate(-25deg) scale(.4)" }, { transform: "rotate(8deg) scale(1.1)" }, { transform: "none" }], { duration: 600, easing: BACK });
+
+    // 2 · You set the rules
+    await focus(1); const p2 = panels[1];
+    add(p2, `<div class="hn-lb">Minimum</div>`); const mn = add(p2, `<div class="hn-val">10 pages</div>`);
+    add(p2, `<div class="hn-lb">Weight</div>`); const w = add(p2, `<div class="hn-w">${["Tiny", "Small", "Medium", "Big", "Huge"].map((x, i) => `<i class="${i === 4 ? "on" : ""}">${x}</i>`).join("")}</div>`);
+    await caption(sc, "You set the rules. *Set them too easy, and you only fool yourself.*", "bottom", "small");
+    await sleep(400); await typeIn(mn, "1 page", 70);
+    const wts = [...w.querySelectorAll("i")]; for (let i = 3; i >= 0; i--) { wts.forEach((x) => x.classList.remove("on")); wts[i].classList.add("on"); await sleep(220); }
+    const st = add(p2, `<div class="hn-stamp">TOO EASY?</div>`); anim(st, [{ transform: "rotate(-6deg) scale(2.2)", opacity: 0 }, { transform: "rotate(-6deg) scale(1)", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.6,0,.4,1)" }); shake(p2, 8, 240);
+
+    // 3 · Checks, not chains
+    await focus(2); const p3 = panels[2];
+    const sh = add(p3, `<div class="hn-sh">🛡️</div>`);
+    await caption(sc, "Checks, not chains. *Someone determined can get around it.*", "bottom", "small");
+    for (const [txt, ok] of [["New browser", true], ["Private window", true], ["Switched off", false]]) {
+      await sleep(550); const t = add(p3, `<div class="hn-try">${txt}<b class="${ok ? "ok" : "no"}">${ok ? "✓ caught" : "⚠ got around"}</b></div>`);
+      if (ok) shake(sh, 8, 240); else { sh.classList.add("cracked"); shake(p3, 12, 320); }
+    }
+    await sleep(900); await hold();
+    panels.forEach((p) => p.classList.remove("on", "dim"));   // all three side by side for the last line
+    await caption(sc, "Be honest with it, *and it will be honest with you.*", "bottom", "small");
+    await sleep(1800);
+  } },
+  { name: "end", dur: 8100, async run(sc) {
+    sc.classList.add("dark");
+    const lg = h(`<div class="logo"><img src="/favicon.svg" alt=""><h1>KAIZEN</h1></div>`); sc.appendChild(lg);
+    anim(lg, [{ opacity: 0, transform: "translate(-50%,-44%) scale(.9)" }, { opacity: 1, transform: "translate(-50%,-50%)" }], { duration: 900, easing: BACK });
+    await sleep(600); await caption(sc, "Get *1% better.* Every day.", "bottom");
+    await sleep(1600);
+    await sleep(3000);
+  } },
+];
+
+// ---------------- runner ----------------
+const TOTAL = SCENES.reduce((a, s) => a + s.dur, 0); let FROM = new URLSearchParams(location.search).get("from");   // ?from=<scene> jumps there (review)
+let current = 0, sceneStart = null;
+const seek = document.getElementById("seek");
+SCENES.forEach((x, i) => { const t = document.createElement("i"); t.style.flex = String(x.dur); t.title = x.name; t.onclick = () => go(i); seek.appendChild(t); });
+const go = (i) => { FROM = SCENES[Math.max(0, Math.min(SCENES.length - 1, i))].name; start(); };
+async function start() {
+  const id = ++runId; paused = false; stopVoice(); window.__t0 = Date.now(); document.getElementById("pp").textContent = "Pause";
+  stage.querySelectorAll(".scene, .fly, .ripple").forEach((e) => e.remove()); hideCursor();
+  document.getAnimations().forEach((a) => a.cancel());
+  let elapsed = 0, started = false; const skip = FROM ? SCENES.slice(0, SCENES.findIndex((x) => x.name === FROM)).reduce((a, x) => a + x.dur, 0) : 0; const t0 = vt - skip;
+  (function prog() { if (id !== runId) return; const c = sceneStart; if (c) bar.style.width = `${Math.min(100, ((c.base + Math.min(c.dur, vt - c.at)) / TOTAL) * 100)}%`; requestAnimationFrame(prog); })();
+  let prev = null;
+  try {
+    for (const s of SCENES) {
+      if (FROM && s.name !== FROM && !started) { elapsed += s.dur; continue; } started = true;
+      current = SCENES.indexOf(s); hideCursor(); const sc = document.createElement("section"); sc.className = "scene"; stage.insertBefore(sc, cursor);
+      anim(sc, [{ opacity: 0, transform: "scale(1.04)", filter: "blur(8px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 650 });
+      if (prev) { const p = prev; anim(p, [{ opacity: 1, transform: "none", filter: "blur(0)" }, { opacity: 0, transform: "scale(.97)", filter: "blur(6px)" }], { duration: 550 }).finished.then(() => p.remove()).catch(() => p.remove()); }
+      const sStart = vt; sceneStart = { at: sStart, base: elapsed, dur: s.dur }; elapsed += s.dur;
+      capAt = 0; capNeed = 0;
+      await s.run(sc);
+      { const w = capAt + capNeed - vt; if (w > 0) await sleep(w, id); }
+      prev = s.name === "end" ? null : sc;
+    }
+    window.__done = Date.now();
+  } catch (e) { if (e !== "restart") console.error(e); }
+}
+document.getElementById("pp").onclick = () => togglePause();
+document.getElementById("rs").onclick = () => go(0);
+document.getElementById("pv").onclick = () => go(current - 1);
+document.getElementById("nx").onclick = () => go(current + 1);
+function togglePause() { paused = !paused; document.getAnimations().forEach((a) => (paused ? a.pause() : a.play())); if (voiceNow && !voiceNow.ended) paused ? voiceNow.pause() : voiceNow.play().catch(() => {}); document.getElementById("pp").textContent = paused ? "Play" : "Pause"; }
+addEventListener("keydown", (e) => { if (e.code === "Space") { e.preventDefault(); togglePause(); } if (e.key === "r") go(0); if (e.key === "ArrowRight") go(current + 1); if (e.key === "ArrowLeft") go(current - 1); });
+// Browsers only allow sound after a user gesture, so the promo waits on its dark first frame for ONE click or key anywhere —
+// nothing visible (recording a video, no start button). Always with the voice.
+Promise.all([document.fonts.ready, fetch("/promo/voice/manifest.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]).then(([, v]) => {
+  VOICE = v; if (!v) return start();
+  if (RENDER) { SOUND = true; return start(); }
+  const pre = h(`<div id="pre"></div>`); stage.appendChild(pre);   // a plain dark frame until the click
+  const go1 = (e) => { e.preventDefault(); e.stopImmediatePropagation(); removeEventListener("pointerdown", go1, true); removeEventListener("keydown", go1, true); pre.remove(); SOUND = true; start(); };
+  addEventListener("pointerdown", go1, true); addEventListener("keydown", go1, true);
+});
+</script>
+</body>
+</html>

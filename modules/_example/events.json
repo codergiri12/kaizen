@@ -1,0 +1,4 @@
+{
+ "_about": "Event types this module publishes (merged into the event catalog). measures: true = it changes a measured habit's value.",
+ "reading.pages_changed": { "publisher": "reading", "about": "Pages read on a day changed (the watcher read the reading log).", "measures": true }
+}

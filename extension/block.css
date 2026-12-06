@@ -1,0 +1,26 @@
+@import url("https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:wght@500;700;800&display=swap");
+:root { --bg1: #3d74ff; --bg2: #1f4fd8; --bg3: #13328f; --panel: #2557de; --edge: #0d1f5c; --inset: #1c47c4; --text: #fff; --muted: #e6eeff; --accent: #ffd21f; --accentText: #3a2a00; --accentShadow: #b38a00; --good: #8dffbe; --bad: #ffc2ad; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+  background: radial-gradient(circle at 50% -10%, var(--bg1) 0%, var(--bg2) 45%, var(--bg3) 100%); color: var(--text);
+  font: 16px/1.5 "Exo 2", system-ui, sans-serif; font-weight: 500; }
+.card { width: min(560px, 100%); background: var(--panel); border: 3px solid var(--edge); box-shadow: 0 8px 0 var(--edge); border-radius: 24px; padding: 32px; display: flex; flex-direction: column; gap: 14px; text-align: center; animation: pop .35s ease-out both; }
+@keyframes pop { from { transform: scale(.85); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important } }
+.eyebrow { margin: 0; letter-spacing: .16em; text-transform: uppercase; font-size: 12px; color: var(--muted); font-weight: 800; }
+h1 { margin: 0; font-size: 34px; line-height: 1.15; word-break: break-word; font-family: "Russo One", "Exo 2", sans-serif; font-weight: 400; }
+.reason { margin: 0; font-size: 18px; }
+.attempts { margin: 0; color: var(--bad); font-weight: 800; }
+.btn { font: inherit; font-family: "Russo One", "Exo 2", sans-serif; font-weight: 400; font-size: 17px; min-height: 52px; padding: 0 22px; border-radius: 16px; border: 3px solid var(--edge); background: var(--inset); color: var(--text); cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--accentText); border-color: var(--edge); box-shadow: 0 5px 0 var(--accentShadow); }
+.btn:active { transform: translateY(3px); box-shadow: none; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.wait { font-size: 14px; color: var(--muted); }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.ask { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.ask input { font: inherit; padding: 12px 14px; border-radius: 12px; border: 3px solid var(--edge); background: var(--inset); color: var(--text); }
+.msg { margin: 0; min-height: 1.5em; font-weight: 800; color: var(--good); }
+.msg.err { color: var(--bad); }
+.dash { color: var(--muted); font-size: 14px; }
+
+[hidden] { display: none !important; }

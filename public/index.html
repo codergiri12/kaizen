@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-theme="arena">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaizen</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#1f4fd8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/home.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="#/day"><img src="/favicon.svg" alt="" width="34" height="34"><span class="h">Kaizen</span></a>
+    <div class="grow"></div>
+    <p class="status"><span id="seasonLine">Test season · Season 1 starts 1 Jan 2027</span><span aria-hidden="true" hidden>·</span><span id="health" hidden></span><a class="avatar" href="#/profile" title="Your profile (P)" aria-label="Your profile" aria-keyshortcuts="p"></a></p>
+  </header>
+  <div class="shell">
+    <nav class="side-nav" aria-label="Game menu">
+      <a href="#/day" data-nav="day"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M8 17h6"/></svg></span><span class="nav-label">Day</span></a>
+      <a href="#/ranked" data-nav="ranked"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 20 5v6.5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V5z"/><path d="M8 13l4-3.5 4 3.5"/><path d="M8 16.5l4-3.5 4 3.5"/></svg></span><span class="nav-label">Ranked</span></a>
+      <span id="navDisciplines" style="display:contents"></span>
+    </nav>
+    <main id="view" class="view" aria-live="polite"></main>
+  </div>
+</div>
+<dialog id="ask">
+  <form method="dialog" class="ask">
+    <h2 id="askTitle" class="h"></h2>
+    <p id="askHelp"></p>
+    <label id="askLabel" for="askInput"></label>
+    <input id="askInput" type="text" autocomplete="off">
+    <div class="row"><button value="cancel" class="btn ghost" type="submit" formnovalidate>Cancel</button><button value="ok" class="btn primary" type="submit" id="askOk">Continue</button></div>
+  </form>
+</dialog>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

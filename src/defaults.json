@@ -1,0 +1,68 @@
+{
+  "_about": "Kaizen core defaults (shipped with the app). Guardrails and RP costs for loosening rules. Costs are also editable in the dashboard (Rank costs). Balancing numbers (rank, match, ladder, Power, costs, quest weights) live in src/balance/defaults.json.",
+  "day": {
+    "_about": "When a Kaizen day ends ('anything before 3:30 am is the old day'). Everything that asks 'which day is it' goes through src/time.js, which reads this once at start. 00:00 = calendar days. Changing it mid-season moves scoring, Focus limits, streaks, weeks and seasons, so ship it between seasons.",
+    "startsAt": "03:30"
+  },
+  "guardrails": {
+    "waitMinutes": 60,
+    "weeklyLimit": 2,
+    "uninstallWaitDays": 7,
+    "temporaryKinds": [
+      "pause",
+      "everything_off"
+    ],
+    "noWeeklyLimitKinds": [
+      "uninstall"
+    ]
+  },
+  "costLabels": {
+    "pass": "30-min site pass",
+    "exception": "Exception in a protected category",
+    "unprotect": "Removing protection",
+    "pause": "Category off until the day ends",
+    "everything_off": "Everything off until the day ends",
+    "uninstall": "Uninstalling (after 1 week)",
+    "tamper": "Tamper: going around the filter"
+  },
+  "guide": {
+    "_about": "The Guide's rules (F14). Thresholds only; wording is in src/guide.js, optional rephrasing by the local AI.",
+    "closingMinutes": 60,
+    "nowWindowMinutes": 60,
+    "streakRisk": 3,
+    "minOnlyDays": 4,
+    "lookbackDays": 7,
+    "zerosFlaw": 2,
+    "weekdayPattern": 2,
+    "maxNudges": 6,
+    "losingFrom": "18:00",
+    "show": false
+  },
+  "backups": {
+    "_about": "Automatic backups: a consistent copy of the database right before each day-end scoring (so a wrongly scored day can be restored and re-scored), plus manual copies before risky steps (`kaizen backup \"why\"`). Older copies are deleted automatically. Real app: ~/Backups/kaizen/{daily,manual}; sandbox: its own home/backups; tests: off.",
+    "keepDaily": 14,
+    "keepManual": 10
+  },
+  "events": {
+    "_about": "Pub/sub: retry backoff for a failing subscriber (doubles from base up to max), and how often waiting events are re-dispatched.",
+    "backoffBaseMs": 30000,
+    "backoffMaxMs": 600000,
+    "retryEveryMs": 60000
+  },
+  "home": {
+    "lanes": [
+      [
+        "Morning",
+        "05:00",
+        "12:00"
+      ],
+      [
+        "Night",
+        "21:00",
+        "29:00"
+      ]
+    ],
+    "rest": "Rest",
+    "_about": "New Home (F31): the habit lanes, by time of day (from, to; after midnight = 24+). Habits outside them go to `rest`. Morning · Night · Rest. Change freely; settings core/home_lanes overrides."
+  }
+}

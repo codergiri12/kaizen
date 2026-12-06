@@ -1,0 +1,17 @@
+{
+  "_about": "Quest proposer templates ( R-J). When a habit is added or its level opens, every template whose `when` matches the habit becomes a PENDING proposal for the player. `when`: schedule = the habit's schedule types it applies to (daily · days · weekly), weekend = due on both Saturday and Sunday, measured = the habit is a number (minutes, litres, km). Goal fields are a normal quest goal; {habit} in a title is the habit's name; target {\"full\": k} = k × the habit's measured Full. Change or add templates here: no code change.",
+  "templates": [
+    { "id": "min-3", "when": {}, "group": "season", "effort": 1, "title": "{habit} on 3 days (Min or better)",
+      "goal": { "metric": "habit.outcome", "outcomes": ["min", "full", "over"], "mode": "count", "target": 3 } },
+    { "id": "full-3", "when": {}, "group": "season", "effort": 2, "title": "{habit} Full on 3 days",
+      "goal": { "metric": "habit.outcome", "outcomes": ["full", "over"], "mode": "count", "target": 3 } },
+    { "id": "full-run-3", "when": { "schedule": ["daily"] }, "group": "season", "effort": 3, "title": "{habit} Full 3 days in a row",
+      "goal": { "metric": "habit.outcome", "outcomes": ["full", "over"], "mode": "run", "target": 3 } },
+    { "id": "weekend-full", "when": { "weekend": true }, "group": "season", "effort": 2, "title": "{habit} Full on both days of a weekend",
+      "goal": { "metric": "habit.outcome", "outcomes": ["full", "over"], "per": "weekend", "mode": "count", "target": 2 } },
+    { "id": "measured-7d", "when": { "measured": true }, "group": "season", "effort": 2, "title": "{target} {unit} of {habit} in the last 7 days",
+      "goal": { "metric": "habit.value", "mode": "sum", "span": 7, "target": { "full": 3 } } },
+    { "id": "full-run-7", "when": { "schedule": ["daily"] }, "group": "mega", "effort": 4, "title": "{habit} Full 7 days in a row",
+      "goal": { "metric": "habit.outcome", "outcomes": ["full", "over"], "mode": "run", "target": 7 } }
+  ]
+}

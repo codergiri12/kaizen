@@ -1,0 +1,21 @@
+{
+ "_about": "Which way is harsher for Learning's numbers.",
+ "rules": [
+  [
+   "learning.target.*",
+   "up"
+  ],
+  [
+   "learning.levels.*.min",
+   "up"
+  ],
+  [
+   "learning.levels.*.over",
+   "up"
+  ],
+  [
+   "learning.unverifiedCap",
+   "down"
+  ]
+ ]
+}

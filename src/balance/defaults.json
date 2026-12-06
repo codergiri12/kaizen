@@ -1,0 +1,609 @@
+{
+  "_about": "Kaizen balance: the ONE place for every balancing number (KAIZEN-2 F25). Read with balance.get(path). Your edits live in settings core/balance, merged on top. meta.json says which direction is harsher.",
+  "version": 9,
+  "rank": {
+    "tiers": [
+      {
+        "name": "Bronze",
+        "step": 500,
+        "K": 598,
+        "E": 0.55,
+        "boss": 300,
+        "color": "#d39a62"
+      },
+      {
+        "name": "Silver",
+        "step": 500,
+        "K": 598,
+        "E": 0.58,
+        "boss": 300,
+        "color": "#cfd6e2"
+      },
+      {
+        "name": "Gold",
+        "step": 500,
+        "K": 611,
+        "E": 0.62,
+        "boss": 300,
+        "color": "#ffcc33"
+      },
+      {
+        "name": "Diamond",
+        "step": 500,
+        "K": 624,
+        "E": 0.65,
+        "boss": 350,
+        "color": "#7fdcff"
+      },
+      {
+        "name": "Mythic",
+        "step": 500,
+        "K": 650,
+        "E": 0.68,
+        "boss": 350,
+        "color": "#d39bff"
+      },
+      {
+        "name": "Legendary",
+        "step": 750,
+        "K": 884,
+        "E": 0.7,
+        "boss": 500,
+        "color": "#ff7b7b"
+      },
+      {
+        "name": "Masters",
+        "step": 1000,
+        "K": 1118,
+        "E": 0.72,
+        "boss": 650,
+        "color": "#8ef03a"
+      },
+      {
+        "name": "Pro",
+        "step": null,
+        "K": 1118,
+        "E": 0.75,
+        "boss": 650,
+        "color": "#ffffff"
+      }
+    ],
+    "resets": [4, 5, 7]
+  },
+  "match": {
+    "weightLevels": {
+      "tiny": 1,
+      "small": 2,
+      "medium": 3,
+      "big": 5,
+      "huge": 8,
+      "none": 0
+    },
+    "shares": {
+      "focus": 13,
+      "learning": 30,
+      "body": 21,
+      "mind": 16,
+      "home": 13
+    },
+    "levels": {
+      "focus:clean-day": {
+        "gain": "small",
+        "miss": "medium"
+      },
+      "learning:learn-today": {
+        "gain": "big",
+        "miss": "big"
+      }
+    },
+    "gates": [
+      "learning",
+      "focus"
+    ],
+    "tierGain": {
+      "Mythic": 0.9,
+      "Legendary": 0.8,
+      "Masters": 0.7,
+      "Pro": 0.6
+    },
+    "gainDecay": 1,
+    "lossScale": 1,
+    "lossStreak": { "from": { "Bronze": 1.5, "Diamond": 2, "Legendary": 2.5, "Pro": 3 }, "_about": "Losses in a row: from the 2nd lost day in a row, every lost day's misses cost ×(your rank's value), the same each day; a miss already ×2 for 'missed again' costs the bigger of the two, never both (so at Legendary/Pro a repeat miss still gets the rank's value). Rest days don't break the run." }, "dayLossCap": 2,
+    "voidLostDay": true,
+    "seasonClimbCap": null
+  },
+  "ladder": {
+    "_about": "Kaizen 2.0 habit ladder (). Defaults only: your copy lives in settings core/ladder_rules.",
+    "pools": {
+      "life": [
+        "body",
+        "mind",
+        "home"
+      ]
+    },
+    "backfillDays": 0,
+    "steadyWeeks": 2,
+    "heldDays": 6,
+    "fullDays": 5,
+    "steadyHeldPct": 95,
+    "steadyFullPct": 85,
+    "seniority": [
+      1,
+      1.5,
+      2
+    ],
+    "minPays": 0.2,
+    "overPays": 1.5,
+    "comebackPays": 0.2,
+    "doubleWindow": 3,
+    "doubleMult": 2,
+    "minHeavy": 0.5,
+    "fadeAfter": 3,
+    "fadeFloor": "small",
+    "tastersPerWeek": 2,
+    "tasterGap": 2,
+    "graceHours": 24
+  },
+  "power": {
+    "gainSteps": [
+      1,
+      2,
+      3
+    ],
+    "gainStreakEvery": 10,
+    "gainDamp": 110,
+    "losses": [
+      4,
+      9,
+      14,
+      20
+    ],
+    "seasonKeep": 0.8,
+    "levels": [
+      [
+        95,
+        "Grandmaster"
+      ],
+      [
+        80,
+        "Master"
+      ],
+      [
+        60,
+        "Expert"
+      ],
+      [
+        40,
+        "Adept"
+      ],
+      [
+        20,
+        "Apprentice"
+      ],
+      [
+        0,
+        "Novice"
+      ]
+    ],
+    "badges": [
+      [
+        "#eef2ff",
+        "#9aa8d6",
+        "#4a5785"
+      ],
+      [
+        "#d8fff2",
+        "#3ccfa6",
+        "#11735a"
+      ],
+      [
+        "#e3f6ff",
+        "#4fb8ff",
+        "#1559a8"
+      ],
+      [
+        "#f1e2ff",
+        "#a66bff",
+        "#4d23a0"
+      ],
+      [
+        "#ffe0f2",
+        "#ff5fae",
+        "#8f1658"
+      ],
+      [
+        "#fff8c4",
+        "#ffcf33",
+        "#b35f00"
+      ]
+    ]
+  },
+  "costs": {
+    "pass": 60,
+    "exception": 80,
+    "unprotect": 120,
+    "pause": 150,
+    "everything_off": 400,
+    "uninstall": 1000,
+    "tamper": 800
+  },
+  "quests": {
+    "deal": {
+      "season": { "every": 2, "count": 2, "maxHeld": 15, "maxPerDiscipline": 4, "repeatAfterDays": 3, "lasts": "season" },
+      "_about": "Quests arrive slowly (; numbers are PLACEHOLDERS, change freely). Per group: every = days between deals, count = quests per deal, maxHeld = most active at once (all buckets), maxPerDiscipline = most active per bucket (a quest's Discipline, or general), maxPer = { bucket: n } to override one bucket, repeatAfterDays = a finished quest can be dealt again this many days after it finished (null = never again this season), lasts = how long a dealt quest stays open: \"season\" or a number of days (a quest's own lasts wins). false = every quest of the group on the season's first day. Never deals a quest that can't be finished in the days left (counted on the days its goal counts; a weekend quest needs a whole weekend)."
+    },
+    "effort": {
+      "1": "Show up: Min-level, a few days, slack allowed",
+      "2": "Light: a few days at target, or a small total",
+      "3": "Solid: at target with no slack (in a row), or about a week of target days",
+      "4": "Hard: well above target, or a long streak",
+      "5": "Brutal: perfect over a whole week",
+      "_about": "What each quest effort level means. Every quest carries effort 1-5 in its data; XP is paid per effort (xpByEffort)."
+    },
+    "xpByEffort": {
+      "1": 100, "2": 200, "3": 300, "4": 500, "5": 800,
+      "_about": "PLACEHOLDER (the player 2–3 Dec): quests pay XP into the season pass (no RP, no items) by their effort (F32, economy.xp.sources)."
+    },
+    "bossXp": 400,
+    "rescue": { "afterLosses": 2, "rpBoost": [1.25, 1.35, 1.45, 1.5], "rpBoostFrom": { "Legendary": [1.2, 1.3, 1.4, 1.5] }, "_about": "A rescue quest appears every day while a losing streak is longer than afterLosses (; it was once per streak). Winning the rescue day multiplies that day's RP gain: rpBoost[step] (1st rescue of the streak = step 1; the last value is the cap for later steps); from the tier named in rpBoostFrom upward its list is used instead. No XP for the rescue quest (economy.xp.sources quest.completed unless group rescue). An Emergency day (lose_day) resets the rescue count; boosters stack with the multiplier." },
+    "proposer": {
+      "skipGain": ["tiny", "small"],
+      "_about": "Quest proposer: new habits and newly opened levels get quests proposed from data/quests/templates.json; habits whose gain weight is listed here are too small to get any. Proposals wait for the player's approval."
+    },
+    "mega": {
+      "perWeek": 1,
+      "choices": 3,
+      "_about": "One mega quest per week (key = that Monday), auto-picked with `choices` options behind Switch; switching restarts it from that day. Open until season end; only created if its def's minDays still fit."
+    },
+    "events": {
+      "perSeason": 3,
+      "minGapDays": { "week": 15, "weekend": 7, "days": 7 },
+      "noticeDays": 1,
+      "weights": { "general": 10 },
+      "_about": "Events are boosts. Up to perSeason a season; the next one starts at least minGapDays after the START of the previous one, by the previous one's length (week / weekend / days); week = Mon-Sun, weekend = Sat-Sun, inside the season, never overlapping, announced noticeDays ahead. Which Discipline: weights (here) override the live match shares; general events use weights.general. Fair over seasons: the Discipline furthest behind its share goes next; its events take turns; if none fit the dates, the next in line (it stays first next season)."
+    }
+  },
+  "modifiers": {
+    "_about": "Every thing that changes RP, by REACH ('clearly divide those into specific blocks … each block having its own visibility'). reach: habit = one habit (a line in its breakdown + a band on its tile; no Today card) · group = several habits (a Today card + a line in each habit + a band) · day = the whole day's RP (a Today card while it applies + one 'This day' line in history; never inside a habit) · none = not RP (e.g. XP only) · target = decided by what it was used on (one habit → habit, a Discipline → group). show: overrides { card, line, band, history } when one needs to differ; summary: true = a habit-reach rule that still gets one summary Today card; wins: true = a Today rule that only matters if the day can still be won (hidden on a can't-win day). A new tag, scored-row kind, Today rule or item effect MUST be listed here — test/modifiers.test.js fails otherwise.",
+    "tags": {
+      "boost": {
+        "reach": "habit",
+        "about": "Booster item on one habit: it pays ×x"
+      },
+      "twice": {
+        "reach": "habit",
+        "about": "Missed again: this miss ×2"
+      },
+      "old": {
+        "reach": "habit",
+        "about": "Old habit: a miss costs more"
+      },
+      "over": {
+        "reach": "habit",
+        "about": "Done Over: pays ×x"
+      },
+      "weekend": {
+        "reach": "group",
+        "about": "Weekend: habits with a weekend rate pay more"
+      },
+      "event": {
+        "reach": "group",
+        "about": "A live event: a Discipline pays ×x"
+      },
+      "cut": {
+        "reach": "group",
+        "about": "High tier: every win pays less"
+      },
+      "streak": {
+        "reach": "group",
+        "about": "Losses in a row: every new miss ×x"
+      },
+      "rescue": {
+        "reach": "day",
+        "about": "Rescue win: the whole day's RP ×x"
+      },
+      "shield": {
+        "reach": "day",
+        "about": "Shield: a lost day's cost cut by %"
+      }
+    },
+    "rows": {
+      "bonus": {
+        "reach": "habit",
+        "about": "A habit's own bonus (bounce-back)"
+      },
+      "bypass": {
+        "reach": "habit",
+        "about": "The cost of a paid Focus pass (its own line in Focus)"
+      },
+      "penalty": {
+        "reach": "group",
+        "about": "Losses in a row: the extra on the day's misses (shared into each miss)"
+      },
+      "rescue": {
+        "reach": "day",
+        "about": "Rescue win: the whole day's RP ×x"
+      },
+      "shield": {
+        "reach": "day",
+        "show": {
+          "card": true
+        },
+        "about": "Shield: a lost day's cost cut by %"
+      },
+      "cap": {
+        "reach": "day",
+        "about": "Loss limit: a day can't cost more than this"
+      },
+      "void": {
+        "reach": "day",
+        "about": "Day lost / can't be won: gains not paid"
+      },
+      "gate": {
+        "reach": "day",
+        "show": {
+          "card": true
+        },
+        "about": "Why today can't be won (nothing done in a must-do Discipline, a bypass, an Emergency day …)"
+      },
+      "minheavy": {
+        "reach": "day",
+        "about": "Too much at Min: today can't be won"
+      },
+      "boss": {
+        "reach": "day",
+        "about": "Weekly boss beaten: +RP"
+      },
+      "quest": {
+        "reach": "day",
+        "about": "A quest's RP reward, paid into today"
+      },
+      "rest": {
+        "reach": "day",
+        "about": "Rest day: the day doesn't count"
+      }
+    },
+    "rules": {
+      "rescue": {
+        "reach": "day",
+        "wins": true
+      },
+      "boss": {
+        "reach": "day"
+      },
+      "loss-streak": {
+        "reach": "group"
+      },
+      "day-mod": {
+        "reach": "group",
+        "wins": true
+      },
+      "day-row": {
+        "reach": "day"
+      },
+      "comeback": {
+        "reach": "habit",
+        "wins": true,
+        "summary": true
+      },
+      "missed-again": {
+        "reach": "habit",
+        "summary": true
+      }
+    },
+    "effects": {
+      "boost_pay": {
+        "reach": "target",
+        "about": "habit when used on one habit (Booster), group when on a Discipline (an event)"
+      },
+      "hold_habit": {
+        "reach": "habit"
+      },
+      "hold_day": {
+        "reach": "day"
+      },
+      "pause_day": {
+        "reach": "day"
+      },
+      "lose_day": {
+        "reach": "day"
+      },
+      "cut_loss": {
+        "reach": "day"
+      },
+      "waive_loss": {
+        "reach": "day"
+      },
+      "cancel_penalty": {
+        "reach": "habit"
+      },
+      "boost_boss": {
+        "reach": "day"
+      },
+      "boost_xp": {
+        "reach": "none"
+      },
+      "bank_xp": {
+        "reach": "none"
+      }
+    }
+  },
+  "mods": {
+    "_about": "Multiplier kinds shown in the UI ('they can be created for any reason in future: don't hard-code'). Each item carries mods: [{ kind, x }]; the UI renders any kind from this list. tone: cost (a miss costs more) | pay (pays more) | cut (pays less). icon: a name from the app's icon set. show: 'x' (×1.5) or 'pct' (70%). key: the short words in the key line shown at the top of a section.",
+    "old": {
+      "word": "old",
+      "tone": "cost",
+      "icon": "hourglass",
+      "show": "x",
+      "what": "Old habit: a miss costs more (1 level older ×1.5, 2+ levels ×2)",
+      "key": "old habit, miss costs more"
+    },
+    "twice": {
+      "word": "2nd miss",
+      "tone": "cost",
+      "icon": "warning",
+      "show": "x",
+      "what": "Missed again within 3 due days: this miss is doubled",
+      "key": "missed again"
+    },
+    "streak": {
+      "word": "loss streak",
+      "tone": "cost",
+      "icon": "skull",
+      "show": "x",
+      "what": "Losses in a row: from the 2nd lost day in a row, misses cost more (by rank; never on top of missed again)",
+      "key": "losing streak"
+    },
+    "weekend": {
+      "word": "weekend",
+      "tone": "pay",
+      "icon": "calendar",
+      "show": "x",
+      "what": "Weekend: this quest pays more (and its targets are higher)",
+      "key": "weekend pays more"
+    },
+    "over": {
+      "word": "Over",
+      "tone": "pay",
+      "icon": "star",
+      "show": "x",
+      "what": "Over: going beyond Full pays more",
+      "key": "Over pays more"
+    },
+    "rescue": {
+      "word": "rescue",
+      "tone": "pay",
+      "icon": "arrow-up",
+      "show": "x",
+      "what": "Rescue: winning right after a losing streak multiplies the day's RP",
+      "key": "rescue win"
+    },
+    "shield": {
+      "word": "shield",
+      "tone": "pay",
+      "icon": "arrow-down",
+      "show": "pct",
+      "what": "Shield item: part of today's loss is cut",
+      "key": "shield cuts the loss"
+    },
+    "cut": {
+      "word": "wins pay",
+      "tone": "cut",
+      "icon": "arrow-down",
+      "show": "pct",
+      "what": "Higher tiers pay less per win; losses stay full",
+      "key": "high tier, wins pay less"
+    },
+    "boost": {
+      "word": "boost",
+      "tone": "pay",
+      "icon": "arrow-up",
+      "show": "x",
+      "what": "Booster item: this habit pays more today",
+      "key": "boosted"
+    },
+    "event": {
+      "word": "event",
+      "tone": "pay",
+      "icon": "star",
+      "letter": "E",
+      "show": "x",
+      "what": "Live event: this pays more today",
+      "key": "event bonus"
+    }
+  },
+  "items": {
+    "_about": "Items (F32; numbers tuned with the player): DATA. Every use is BY HAND, except target `auto` (the XP doubler, the player's own exception). `fits` = which habits a habit item works on, by the habit's gain or miss weight (tiers, no habit named in code). An item = a row with an `effects` list: algorithms from src/effects.js (hold_habit · hold_day · lose_day · pause_day · boost_pay · cut_loss · waive_loss · cancel_penalty · boost_boss · boost_xp · bank_xp), each with its numbers. target: day (today) · habit (pick one, today) · plan (a future day). cap = most you can hold (overflow → coins by rarity, economy.overflowCoins × overflowEach). unit '%' = the stock is a charge in %. svg = its icon drawing (24×24 SVG elements, the game's line style); every screen draws it, so a new item or icon is config only (icon = old name, kept for older settings). look = how a tiered item looks: { rarity (its colour, from economy.drops.rarities) or color, tier 1–3 (pips; 2 glows, 3 glows and flickers) }. plain = the short, simple-words explanation shown in the ⓘ pop-up (Shop, Bag). hud: true = it has its own counter at the top of Home (and the page headers); rewards of it fly there, others fly to the Bag.",
+    "shield": { "name": "Shield", "catch": ["A lost day still costs RP: it only softens the hit", "At most {{items.shield.maxPerDay}}% a day", "Can't be put on while today is winning"], "svg": "<path d=\"M12 2.8l7.5 3v5.6c0 5-3.6 8.2-7.5 10-3.9-1.8-7.5-5-7.5-10V5.8z\" fill=\"#5ab0ff\"/><path d=\"M12 2.8l7.5 3v5.6c0 5-3.6 8.2-7.5 10-3.9-1.8-7.5-5-7.5-10V5.8z\"/>", "plain": "Shield is a charge in %. Put some on today. Day lost → you lose less RP. If the day ends won, you get it back.", "icon": "shield", "unit": "%", "target": "day", "hud": true, "effects": [ { "kind":  "cut_loss" } ], "cap": 200, "maxPerDay": 75, "overflowEach": 0.2,
+      "what": "Spend any % of your charge on today (up to its daily limit): if today is lost, its RP cost is cut by that %. Refused while today is winning; refunded if the day ends won." },
+    "rest-day": { "name": "Rest day", "catch": ["Book it at least {{items.rest-day.minDaysAhead}} day ahead: it can't save a day you already blew", "Only {{items.rest-day.perSeason}} a season", "That day earns no RP", "It still uses up a day in 'x days out of 7' quests"], "svg": "<path d=\"M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z\" fill=\"#c7a6ff\"/><path d=\"M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z\"/>", "plain": "Pick a day ahead. That day does not count: no win, no loss, streaks safe. Changed your mind? Cancel before the day starts.", "icon": "moon", "target": "plan", "hud": true, "effects": [ { "kind":  "pause_day" } ], "cap": 10, "perSeason": 3, "minDaysAhead": 1,
+      "what": "Plan a future day off: that day never happened (no score, no win, no loss, streaks continue). Cancel any time before it starts." },
+    "booster": { "name": "Booster · light", "catch": ["Wasted if the day is lost: a lost day pays nothing", "Same habit again only after {{items.booster.cooldownDays}} days", "Only for habits whose {{items.booster.fits.by}} weight is {{items.booster.fits.levels|list}}"], "svg": "<path d=\"M12 3l6 7h-4v8h-4v-8H6z\" fill=\"#ffd23f\"/><path d=\"M12 3l6 7h-4v8h-4v-8H6z\"/><path d=\"M8 21h8\"/>", "look": { "rarity": "epic", "tier": 1 }, "plain": "Pick 1 light habit today (Tiny or Small). Do it → it pays ×1.5 RP.", "icon": "arrow-up", "target": "habit", "fits": { "by": "gain", "levels": ["tiny", "small"] }, "effects": [ { "kind":  "boost_pay", "x":  1.5, "mod":  "boost" } ], "cap": 5, "cooldownDays": 15,
+      "what": "One light habit (Tiny/Small gain weight) pays ×1.5 today. The same habit can't be boosted again for 15 days." },
+    "booster-mid": { "name": "Booster · mid", "catch": ["Wasted if the day is lost: a lost day pays nothing", "Same habit again only after {{items.booster-mid.cooldownDays}} days", "Only for habits whose {{items.booster-mid.fits.by}} weight is {{items.booster-mid.fits.levels|list}}"], "svg": "<path d=\"M12 3l6 7h-4v8h-4v-8H6z\" fill=\"#ffd23f\"/><path d=\"M12 3l6 7h-4v8h-4v-8H6z\"/><path d=\"M8 21h8\"/>", "look": { "rarity": "mythic", "tier": 2 }, "plain": "Pick 1 medium habit today. Do it → it pays ×1.5 RP.", "icon": "arrow-up", "target": "habit", "fits": { "by": "gain", "levels": ["medium"] }, "effects": [ { "kind":  "boost_pay", "x":  1.5, "mod":  "boost" } ], "cap": 3, "cooldownDays": 15,
+      "what": "One mid habit (Medium gain weight) pays ×1.5 today. The same habit can't be boosted again for 15 days." },
+    "booster-heavy": { "name": "Booster · heavy", "catch": ["Wasted if the day is lost: a lost day pays nothing", "Same habit again only after {{items.booster-heavy.cooldownDays}} days", "Only for habits whose {{items.booster-heavy.fits.by}} weight is {{items.booster-heavy.fits.levels|list}}"], "svg": "<path d=\"M12 3l6 7h-4v8h-4v-8H6z\" fill=\"#ffd23f\"/><path d=\"M12 3l6 7h-4v8h-4v-8H6z\"/><path d=\"M8 21h8\"/>", "look": { "rarity": "legendary", "tier": 3 }, "plain": "Pick 1 heavy habit today (Big or Huge). Do it → it pays ×1.5 RP.", "icon": "arrow-up", "target": "habit", "fits": { "by": "gain", "levels": ["big", "huge"] }, "effects": [ { "kind":  "boost_pay", "x":  1.5, "mod":  "boost" } ], "cap": 2, "cooldownDays": 15,
+      "what": "One heavy habit (Big/Huge gain weight) pays ×1.5 today. The same habit can't be boosted again for 15 days." },
+    "streak-shield": { "name": "Streak shield · light", "catch": ["The miss counts as Min, not Full: small pay, little help to today's win", "Same habit again only after {{items.streak-shield.cooldownDays}} days", "Only for habits whose {{items.streak-shield.fits.by}} weight is {{items.streak-shield.fits.levels|list}}"], "svg": "<path d=\"M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z\" fill=\"#ff9a6b\"/><path d=\"M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z\"/>", "look": { "rarity": "epic", "tier": 1 }, "plain": "Pick 1 light habit today (Tiny or Small). Miss it → it counts as Min: streak safe, no ×2 next time, no miss RP.", "icon": "flame", "target": "habit", "fits": { "by": "miss", "levels": ["tiny", "small"] }, "effects": [ { "kind":  "hold_habit" } ], "cap": 5, "cooldownDays": 2,
+      "what": "One light habit (Tiny/Small miss weight) today: a miss counts as Min everywhere (an item means the activity was done): streak, 'missed again', levels, quests and RP (no miss cost, Min pay on a won day)." },
+    "streak-shield-mid": { "name": "Streak shield · mid", "catch": ["The miss counts as Min, not Full: small pay, little help to today's win", "Same habit again only after {{items.streak-shield-mid.cooldownDays}} days", "Only for habits whose {{items.streak-shield-mid.fits.by}} weight is {{items.streak-shield-mid.fits.levels|list}}"], "svg": "<path d=\"M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z\" fill=\"#ff9a6b\"/><path d=\"M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z\"/>", "look": { "rarity": "mythic", "tier": 2 }, "plain": "Pick 1 medium habit today. Miss it → it counts as Min: streak safe, no ×2 next time, no miss RP.", "icon": "flame", "target": "habit", "fits": { "by": "miss", "levels": ["medium"] }, "effects": [ { "kind":  "hold_habit" } ], "cap": 3, "cooldownDays": 2,
+      "what": "One mid habit (Medium miss weight) today: a miss counts as Min everywhere (an item means the activity was done): streak, 'missed again', levels, quests and RP (no miss cost, Min pay on a won day)." },
+    "streak-shield-heavy": { "name": "Streak shield · heavy", "catch": ["The miss counts as Min, not Full: small pay, little help to today's win", "Same habit again only after {{items.streak-shield-heavy.cooldownDays}} days", "Only for habits whose {{items.streak-shield-heavy.fits.by}} weight is {{items.streak-shield-heavy.fits.levels|list}}"], "svg": "<path d=\"M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z\" fill=\"#ff9a6b\"/><path d=\"M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z\"/>", "look": { "rarity": "legendary", "tier": 3 }, "plain": "Pick 1 heavy habit today (Big or Huge). Miss it → it counts as Min: streak safe, no ×2 next time, no miss RP.", "icon": "flame", "target": "habit", "fits": { "by": "miss", "levels": ["big", "huge"] }, "effects": [ { "kind":  "hold_habit" } ], "cap": 2, "cooldownDays": 2,
+      "what": "One heavy habit (Big/Huge miss weight, e.g. Learning) today: a miss counts as Min everywhere (an item means the activity was done): streak, 'missed again', levels, quests and RP (no miss cost, Min pay on a won day)." },
+    "xp-doubler": { "name": "XP doubler", "catch": ["Only season-pass XP: never rank points", "Runs out as you earn"], "svg": "<path d=\"M10 2.5V7L5.6 13.6A2.2 2.2 0 0 0 7.5 16.8h9a2.2 2.2 0 0 0 1.9-3.2L14 7V2.5\" fill=\"#f2ecff\"/><path d=\"M7.4 10.8h9.2l1.8 2.8a2.2 2.2 0 0 1-1.9 3.2h-9a2.2 2.2 0 0 1-1.9-3.2z\" fill=\"#b69cff\"/><path d=\"M10 2.5V7L5.6 13.6A2.2 2.2 0 0 0 7.5 16.8h9a2.2 2.2 0 0 0 1.9-3.2L14 7V2.5M9 2.5h6\"/><path d=\"M19 2v3M17.5 3.5h3\"/><circle cx=\"10.4\" cy=\"13.6\" r=\".9\" fill=\"#fff\"/><circle cx=\"13.4\" cy=\"12.4\" r=\".6\" fill=\"#fff\"/>", "plain": "Works by itself. You earn XP → the doubler adds the same XP again, until the doubler runs out.", "icon": "potion", "unit": " XP", "target": "auto", "effects": [ { "kind":  "bank_xp", "x":  2} ], "cap": 100000,
+      "what": "Works by itself (the player's one automatic item): every time you earn XP, the same amount again is added from your doubler, as much as you hold (400 XP with 100 held = 500; with 500 held = 800, 100 left)." },
+    "emergency": { "name": "Emergency day", "catch": ["The day is still a LOSS: what you did pays nothing (a weekly boss still does)", "It counts as a loss in a row: the next lost day costs more (by rank)", "Bypasses still cost", "Rare: mostly from mythic drops"], "svg": "<circle cx=\"12\" cy=\"12\" r=\"8.5\" fill=\"#fff\"/><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/><path d=\"M6 6l3.5 3.5M18 6l-3.5 3.5M6 18l3.5-3.5M18 18l-3.5-3.5\" stroke=\"#ff5a6e\" stroke-width=\"3\"/>", "icon": "lifebuoy", "target": "day", "look": { "rarity": "mythic" }, "effects": [ { "kind": "hold_day" }, { "kind": "lose_day" } ], "cap": 30,
+      "plain": "Can't do today? Use it before the day ends. Everything you didn't do counts as Min: streaks safe, no RP lost for misses.",
+      "what": "Same-day emergency save: every due habit not done today counts as Min (streaks and 'missed again' kept, misses cost no RP); the day is a loss (no win, no win streak, gains not paid). Bypasses still cost. One a day; not on a rest day; take it back until the day ends." }
+  },
+  "economy": {
+    "_about": "F32 rewards economy (;). Every number is a PLACEHOLDER (Claude's hunch, 3 Dec night: harsh, mostly small, rare things rare), tuned with the player. Nothing in code names a source, rarity, item or level.",
+    "xp": {
+      "sources": {
+        "quest.completed": { "amount": { "field": "effort", "table": "quests.xpByEffort", "fallback": 200 }, "ref": "questId", "unless": { "group": ["rescue"] } },
+        "boss.beaten": { "amount": { "config": "quests.bossXp" }, "ref": "key" },
+        "habit.tasted": { "amount": 100, "ref": ["habitId", "day"], "_about": "Special quest (a taster of a future habit) pays XP, not RP. PLACEHOLDER 100 = an effort-1 quest." }
+      },
+      "eventExtraCapPerDay": 1000,
+      "_about": "XP sources: published event type → amount rule (a number · { config: path } · { field, table (path or object), fallback }) and optional when: { payloadField: value }. Add daily play later as a row, e.g. \"day.scored\": { \"amount\": 50, \"when\": { \"result\": \"win\" }, \"ref\": \"day\" }. Double XP events (effect xp_mult) add at most eventExtraCapPerDay extra XP a day."
+    },
+    "pass": {
+      "levels": 60,
+      "curve": { "first": 100, "step": 20, "flat": 300 },
+      "rewards": {
+        "default": { "drop": "rare" },
+        "every": [
+          { "n": 10, "r": 4, "give": { "item": "xp-doubler", "n": 200 } },
+          { "n": 10, "r": 5, "give": { "item": "shield", "n": 8 } },
+          { "n": 20, "r": 9, "give": { "item": "booster", "n": 1 } },
+          { "n": 20, "r": 19, "give": { "item": "streak-shield", "n": 1 } },
+          { "n": 10, "r": 0, "give": { "gems": 2 } }
+        ],
+        "at": { "17": { "item": "emergency", "n": 1 }, "25": { "drop": "epic" }, "30": { "item": "rest-day", "n": 1 }, "37": { "item": "emergency", "n": 1 }, "50": { "drop": "mythic" }, "57": { "item": "emergency", "n": 1 }, "60": { "drop": "legendary" } },
+        "_about": "about 60% drops, 40% guaranteed (a guaranteed reward is the scarce thing). Every block of 10: drops at x1 x2 x3 x6 x7 x8; x4 +200 XP doubler; x5 +8% shield; x9 a light booster (9, 29, 49) or light streak shield (19, 39, 59); x10 2 gems. Milestones: 17, 37, 57 an Emergency day (~4 a season with the shop), 25 Epic+ drop, 30 a rest day (one guaranteed a season), 50 Mythic+ drop, 60 Legendary drop. A rule {n, r} matches levels where level % n == r."
+      },
+      "after": { "every": 2500, "give": { "drop": "rare" } },
+      "_about": "Season pass: XP to go from level n-1 to n = min(flat, first + step × (n-1)) → rises, then flat (≈16,900 XP for all 60). Rewards: at a level > the last matching every rule (level % n == r, r defaults to 0) > default. After the last level, one `after.give` per `after.every` XP. Levels and XP reset each season; coins, gems and items carry over."
+    },
+    "drops": {
+      "rarities": [
+        { "id": "rare", "name": "Rare", "color": "#2fe3c0" },
+        { "id": "superRare", "name": "Super Rare", "color": "#4aa8ff" },
+        { "id": "epic", "name": "Epic", "color": "#b69cff" },
+        { "id": "mythic", "name": "Mythic", "color": "#ff5a6e" },
+        { "id": "legendary", "name": "Legendary", "color": "#ffd23f" }
+      ],
+      "odds": { "rare": 64, "superRare": 24, "epic": 9.5, "mythic": 2, "legendary": 0.5 },
+      "tables": {
+        "rare": [ { "give": { "coins": 25 }, "w": 30 }, { "give": { "item": "xp-doubler", "n": 100 }, "w": 25 }, { "give": { "item": "shield", "n": 1 }, "w": 45 } ],
+        "superRare": [ { "give": { "coins": 50 }, "w": 25 }, { "give": { "item": "xp-doubler", "n": 200 }, "w": 25 }, { "give": { "item": "shield", "n": 2 }, "w": 50 } ],
+        "epic": [ { "give": { "coins": 100 }, "w": 25 }, { "give": { "item": "xp-doubler", "n": 300 }, "w": 20 }, { "give": { "item": "shield", "n": 3 }, "w": 20 }, { "give": { "item": "booster", "n": 1 }, "w": 20 }, { "give": { "item": "streak-shield", "n": 1 }, "w": 15 } ],
+        "mythic": [ { "give": { "coins": 500 }, "w": 20 }, { "give": { "gems": 1 }, "w": 15 }, { "give": { "item": "xp-doubler", "n": 500 }, "w": 15 }, { "give": { "item": "shield", "n": 4 }, "w": 15 }, { "give": { "item": "booster-mid", "n": 1 }, "w": 20 }, { "give": { "item": "streak-shield-mid", "n": 1 }, "w": 15 }, { "give": { "item": "emergency", "n": 1 }, "w": 15 } ],
+        "legendary": [ { "give": { "coins": 1000 }, "w": 10 }, { "give": { "gems": 3 }, "w": 15 }, { "give": { "item": "xp-doubler", "n": 1000 }, "w": 15 }, { "give": { "item": "shield", "n": 5 }, "w": 10 }, { "give": { "item": "booster-heavy", "n": 1 }, "w": 15 }, { "give": { "item": "streak-shield-heavy", "n": 1 }, "w": 15 }, { "give": { "item": "rest-day", "n": 1 }, "w": 20 } ]
+      },
+      "_about": "Drops: step 1 = rarity from `odds` (%, at least the drop's minimum: the odds below it are removed and the rest re-weighted), step 2 = a prize from that rarity's table by weight w. Never empty. Shield prizes are +% charge (1–5%)."
+    },
+    "currencies": [
+      { "id": "coins", "name": "Coins", "svg": "<circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"#ffd23f\"/><circle cx=\"12\" cy=\"12\" r=\"9.5\"/><circle cx=\"12\" cy=\"12\" r=\"5.5\" stroke=\"#c98a00\" stroke-width=\"2\"/>", "icon": "coin", "color": "#ffd23f", "about": "everyday items" },
+      { "id": "gems", "name": "Gems", "svg": "<path d=\"M6 3.5h12l3.5 5.5L12 21 2.5 9z\" fill=\"#3be37a\"/><path d=\"M6 3.5h12l3.5 5.5L12 21 2.5 9zM2.5 9h19\"/><path d=\"M9 3.5 12 21l3-17.5\" stroke=\"#169a4b\" stroke-width=\"1.5\"/>", "icon": "gem", "color": "#3be37a", "about": "strong items" }
+    ],
+    "_currencies": "Spendable currencies (nothing named in code). Each: id (used in gives, prices and the wallet), name, icon (from the app's icon set; unknown → a default), color (price buttons), about. XP is not here: it is the season pass's own per-season counter. Add a currency = add a row; every screen lists it.",
+    "overflowTo": "coins",
+    "overflowValue": { "rare": 10, "superRare": 25, "epic": 60, "mythic": 120, "legendary": 250, "_about": "A grant above an item's hold cap turns into the `overflowTo` currency: this × units × the item's overflowEach (default 1). Purchases never overflow (refused instead)." },
+    "shop": {
+      "offers": [
+        { "id": "shield-5", "give": { "item": "shield", "n": 5 }, "price": { "coins": 75 }, "perSeason": 12 },
+        { "id": "booster", "give": { "item": "booster", "n": 1 }, "price": { "coins": 300 }, "perSeason": 1 },
+        { "id": "streak-shield", "give": { "item": "streak-shield", "n": 1 }, "price": { "coins": 400 }, "perSeason": 1 },
+        { "id": "booster-mid", "give": { "item": "booster-mid", "n": 1 }, "price": { "gems": 1 }, "perSeason": 1 },
+        { "id": "streak-shield-mid", "give": { "item": "streak-shield-mid", "n": 1 }, "price": { "gems": 2 }, "perSeason": 1 },
+        { "id": "rest-day", "give": { "item": "rest-day", "n": 1 }, "price": { "gems": 3 }, "perSeason": 1 },
+        { "id": "emergency", "give": { "item": "emergency", "n": 1 }, "price": { "gems": 2 }, "perSeason": 1 },
+        { "id": "emergency-coins", "give": { "item": "emergency", "n": 1 }, "price": { "coins": 500 }, "perSeason": 1 }
+      ],
+      "freebie": [ { "coins": 25 }, { "item": "shield", "n": 1 }, { "item": "xp-doubler", "n": 100 } ],
+      "lucky": { "every": 30, "give": { "drop": "epic" }, "_about": "Lucky day: one day in every `every` days (a seeded day, so it's a surprise) the freebie is this instead." },
+      "_about": "1 gem = 1,000 coins as a value (no swapping). Sells only light/mid items, shield and one rest day a season; NEVER heavy items, the XP doubler or drops. The daily freebie rotates by day (no drops) and never stacks."
+    }
+  }
+}

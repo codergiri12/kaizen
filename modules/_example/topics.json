@@ -1,0 +1,27 @@
+{
+ "_about": "This module's words in the in-app Guide (merged by src/handbook.js). A section must 'cover' each top-level Balance key the module adds (here: reading).",
+ "sections": [
+  {
+   "id": "reading",
+   "title": "Reading",
+   "icon": "check",
+   "covers": [
+    "reading"
+   ],
+   "intro": "Pages read, counted from your reading log.",
+   "cards": [
+    "reading:how"
+   ]
+  }
+ ],
+ "topics": {
+  "reading:how": {
+   "icon": "check",
+   "title": "How Reading counts",
+   "lines": [
+    "Kaizen reads the pages you log in reading-log.json (another app, a shortcut or a script writes it).",
+    "Min {{reading.levels.min}} pages · Full {{reading.levels.full}} · Over {{reading.levels.over}}. A scored day never changes, even if the log does later."
+   ]
+  }
+ }
+}

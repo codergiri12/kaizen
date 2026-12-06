@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaizen</title>
+<link rel="icon" href="icons/icon32.png">
+<link rel="stylesheet" href="block.css">
+<style>
+body { min-height: 0; width: 320px; padding: 12px; display: block; }
+.card { padding: 18px; gap: 10px; box-shadow: 0 5px 0 var(--edge); }
+h1 { font-size: 20px; }
+.row { display: flex; gap: 8px; }
+.row .btn { flex: 1; min-height: 44px; font-size: 15px; }
+.small { font-size: 13px; color: var(--muted); margin: 0; }
+</style>
+</head>
+<body>
+<main class="card">
+  <p class="eyebrow">This site</p>
+  <h1 id="site">…</h1>
+  <p id="state" class="reason"></p>
+  <div class="row"><button id="allow" class="btn" type="button">Allow</button><button id="block" class="btn primary" type="button">Block</button></div>
+  <p id="budgets" class="small"></p>
+  <p id="msg" class="msg" role="status"></p>
+  <a class="dash" href="http://127.0.0.1:4318/#/focus" target="_blank">Open Kaizen</a>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>
