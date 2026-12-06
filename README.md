@@ -4,7 +4,12 @@
 the day, climb from Bronze to Pro, earn XP, coins, drops and items, unlock achievements and beat weekly bosses. Skip them and it
 costs you. It's harsh on purpose: an easy streak changes nobody, an earned rank does.
 
-It runs entirely on your Mac (macOS, Node 22+). No account, no cloud, no subscription. Your data stays in `~/.kaizen`.
+It runs entirely on your own computer (Node 22+). No account, no cloud, no subscription. Your data stays in `~/.kaizen`.
+
+**Built and tested on macOS.** Windows and Linux should mostly work too (the game, the dashboard and the browser extension are
+plain Node and browser code), but we haven't tested them. A few system parts are Mac-specific today: starting at login, the
+website blocker's DNS filter and notifications. An AI assistant can adapt those for your system: see
+[Not on a Mac?](#not-on-a-mac) below.
 
 ![Kaizen in 40 seconds: the idea, then the real app](media/kaizen.gif)
 
@@ -21,7 +26,7 @@ It runs entirely on your Mac (macOS, Node 22+). No account, no cloud, no subscri
 
 > Read the README at https://github.com/codergiri12/kaizen and set up Kaizen for me.
 
-It does everything it can by itself, and walks you through the few steps only you can do (typing your Mac password, a couple of
+It does everything it can by itself, and walks you through the few steps only you can do (typing your password, a couple of
 clicks in your browser). Expect about 15 minutes.
 
 ### For the assistant: do these steps in order
@@ -29,7 +34,8 @@ clicks in your browser). Expect about 15 minutes.
 Talk to the person in plain words. **Never type a password or click a macOS approval dialog for them**; tell them what will
 appear and what to do. After each step, check it worked before moving on.
 
-**1. Check the Mac.** macOS, and Node.js 22.13 or newer (`node -v`). If Node is missing or old, ask the person to install the
+**1. Check the computer.** macOS is the tested system (on Windows or Linux, read [Not on a Mac?](#not-on-a-mac) first and
+adapt as you go). Node.js 22.13 or newer (`node -v`). If Node is missing or old, ask the person to install the
 current LTS from https://nodejs.org (or with Homebrew if they use it), then continue. Git is needed to download Kaizen.
 
 **2. Download Kaizen.**
@@ -113,6 +119,23 @@ chat can ask the Claude CLI first, which is more reliable but a cloud service. I
 **8. Finish.** Run `node bin/kaizen.js doctor` and give them a short summary: what's working (✓), what's optional and not set up
 (○), and anything still to fix (✗) with the exact next step. Point them to the **Guide** inside the app (every rule, explained)
 and to FEATURES.md.
+
+### Not on a Mac?
+
+Untested, but it should mostly work: do the same steps, and adapt the Mac-specific parts below. Test each one and run
+`npm test` after; tell the person what you changed. Keep the same behaviour (start at login, block on every browser, notice
+tampering), just with the system's own tools.
+
+| Part | Mac file(s) | What it does on a Mac | Windows idea | Linux idea |
+|---|---|---|---|---|
+| Start at login | `bin/kaizen.js` (`install-agent`) | a LaunchAgent runs `node src/server.js` | a Task Scheduler task at logon | a systemd user service |
+| Website blocker (DNS filter) | `helper/dns.js`, `scripts/install-filter.sh`, `scripts/uninstall.sh` | runs as root at boot, sets every connection's DNS to 127.0.0.1 | a startup task as SYSTEM + `Set-DnsClientServerAddress` | a systemd service + `resolvectl` / NetworkManager |
+| Tamper check | `modules/focus/tamper.js` | reads the DNS settings, checks the helper is installed | `Get-DnsClientServerAddress` | the resolver config |
+| Admin password step | `bin/kaizen.js` (`runAsAdmin`) | the macOS password dialog | the UAC prompt (the person approves) | `sudo` (the person types it) |
+| Notifications | `src/notify.js` | `osascript` notification | a PowerShell toast | `notify-send` |
+| Checks | `src/doctor.js` | Mac paths for browsers, the login service and DNS | `%LOCALAPPDATA%` browser folders | `~/.config` browser folders |
+
+The browser extension steps (step 6) are the same in Chrome-family browsers on any system.
 
 ### Updating
 ```sh

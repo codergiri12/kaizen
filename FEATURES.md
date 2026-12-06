@@ -109,7 +109,7 @@ You can add your own Disciplines (see EXTENDING.md).
 
 ## The blocker
 
-- **Blocks distracting categories on the whole Mac** (adult, streaming, social, news & sports, games, dating) through a local
+- **Blocks distracting categories on the whole computer** (adult, streaming, social, news & sports, games, dating) through a local
   DNS filter. It works in every browser, every profile and private windows (Firefox's DNS-over-HTTPS and iCloud Private
   Relay go around any DNS filter: switch them off, see the README).
 - **Adult sites can never be unblocked.**
@@ -195,7 +195,7 @@ Only **today** can be logged; yesterday is final.
 
 ## Safety and housekeeping
 
-- **Everything stays on your Mac.** Data lives in `~/.kaizen`.
+- **Everything stays on your computer.** Data lives in `~/.kaizen`.
 - **Backups:** a daily backup goes to `~/Backups/kaizen` before each day is scored.
 - **The System page** shows the health of every background part.
 - **`kaizen doctor`** checks the whole install and says what to fix.

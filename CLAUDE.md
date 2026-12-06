@@ -1,6 +1,6 @@
 # Working on Kaizen (for Claude and other AI assistants)
 
-Kaizen is a local-first habit game for macOS: Node 22+, no dependencies, no build step. Data lives in `~/.kaizen` (SQLite).
+Kaizen is a local-first habit game, built and tested on macOS (Windows/Linux untested: see README → *Not on a Mac?*): Node 22+, no dependencies, no build step. Data lives in `~/.kaizen` (SQLite).
 
 - **Setting it up for someone:** follow `README.md` → *Install*, in order. Never type a password and never click a macOS approval
   dialog for the person: those steps are theirs. Finish with `node bin/kaizen.js doctor` and tell them what's left.
